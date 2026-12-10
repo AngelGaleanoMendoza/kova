@@ -45,7 +45,7 @@
       if (Math.abs(d) < innerHeight * 1.5) g.style.setProperty("--py", (d * 0.28).toFixed(1));
     });
   }
-  if (lenis) lenis.on("scroll", alScroll); else addEventListener("scroll", alScroll, { passive: true });
+  addEventListener("scroll", alScroll, { passive: true }); // también cubre saltos sin animación
   addEventListener("resize", alScroll);
 
   /* Aparición con difuminado al entrar en pantalla */
