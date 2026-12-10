@@ -10,6 +10,8 @@
     ? "C$" + Math.round(n * TASA).toLocaleString("es-NI")
     : "$" + n.toFixed(2);
   const img = p => `assets/products/${p.id}.jpg`;
+  // Frasco recortado, sin fondo (assets/bottles). Si falta, se usa la foto normal.
+  const botella = p => `assets/bottles/${p.id}.webp`;
   const porId = id => P.find(p => p.id === id);
   const para = p => (p.para === "el" ? "para él" : "para ella");
   const ic = (n, cls = "i") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -79,7 +81,7 @@
     const d = destacadoDe(k);
     return `<button class="frasco-btn" type="button" role="tab" aria-selected="false" data-sel="${k}"
       aria-label="${d ? `${d.nombre}, ${F[k].nombre.toLowerCase()}` : F[k].nombre}">
-      ${d ? `<img src="${img(d)}" alt="" loading="lazy">` : ""}<span class="barra"></span></button>`;
+      ${d ? `<img src="${botella(d)}" alt="" loading="lazy" onerror="this.src='${img(d)}'">` : ""}<span class="barra"></span></button>`;
   }).join("");
   selector.style.setProperty("--dur", DUR + "ms");
   const pad = n => String(n).padStart(2, "0");
@@ -130,7 +132,24 @@
     return [(h * 60 + 360) % 360, s, l];
   }
   // Precarga de frascos y sus tonos para que el cambio sea instantáneo
-  claves.forEach(k => { const d = destacadoDe(k); if (d) tonoDe(d, () => {}); });
+  claves.forEach(k => { const d = destacadoDe(k); if (d) { tonoDe(d, () => {}); new Image().src = botella(d); } });
+
+  // Efecto 3D: el frasco se inclina siguiendo el puntero (solo con mouse)
+  const f3d = $("[data-frasco-3d]");
+  if (!sinMovimiento && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    let pend = null;
+    hero.addEventListener("pointermove", e => {
+      const r = hero.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      cancelAnimationFrame(pend);
+      pend = requestAnimationFrame(() => {
+        f3d.style.setProperty("--ry", (x * 22).toFixed(2) + "deg");
+        f3d.style.setProperty("--rx", (-y * 10).toFixed(2) + "deg");
+        f3d.style.setProperty("--luz", (50 + x * 70).toFixed(1) + "%");
+      });
+    });
+    hero.addEventListener("pointerleave", () => { ["--ry", "--rx", "--luz"].forEach(v => f3d.style.removeProperty(v)); });
+  }
 
   function pintarHero(k, primera) {
     heroFam = k;
@@ -168,7 +187,10 @@
         $("[data-hero-precio]").textContent = money(d.precio);
         const add = $("[data-hero-add]");
         add.disabled = !!d.agotado; add.textContent = d.agotado ? "Agotado" : "Agregar al carrito";
-        $("[data-hero-img]").src = img(d);
+        const hi = $("[data-hero-img]");
+        hi.onerror = () => { hi.onerror = null; hi.src = img(d); };
+        hi.src = botella(d);
+        $("[data-frasco-3d]").style.setProperty("--mascara", `url("${new URL(botella(d), location.href).href}")`);
         $("[data-hero-img]").alt = `Frasco de ${d.marca} ${d.nombre}`;
         $("[data-hero-foto]").setAttribute("aria-label", `Ver ${d.marca} ${d.nombre}`);
       }

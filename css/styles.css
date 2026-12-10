@@ -574,15 +574,43 @@ h1, h2, h3, p { margin: 0; }
 .hero-mas { display: inline-flex; align-items: center; gap: .45rem; color: rgba(255,255,255,.75); text-decoration: none; font-size: .9rem; }
 .hero-mas:hover { color: var(--kova); }
 
-/* Ventana de arco con el frasco */
+/* El frasco solo, recortado, flotando en 3D */
 .hero-destacado {
-  position: relative; justify-self: center; height: min(66vh, 620px); aspect-ratio: 330 / 640; max-width: 100%;
-  padding: 0; cursor: pointer; overflow: hidden; background: #1a1a1a;
-  border: 1px solid rgba(255,255,255,.35); border-radius: 999px 999px 14px 14px; outline-offset: 6px;
-  box-shadow: 0 60px 120px -30px rgba(0,0,0,.85), 0 0 0 10px rgba(255,255,255,.04);
+  position: relative; justify-self: center; display: grid; place-items: end center;
+  height: min(64vh, 600px); width: clamp(240px, 26vw, 380px); padding: 0 0 6%; border: 0; background: none; cursor: pointer;
+  perspective: 1100px; outline-offset: 10px; border-radius: 24px;
 }
-.hero-destacado img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; transform-origin: 50% 100%; transform: scale(1.03); }
-.hero-destacado:hover img { transform: scale(1.07); transition-duration: 1s; }
+.hero-destacado::before { /* halo de luz detrás del frasco */
+  content: ""; position: absolute; left: 50%; top: 48%; width: 120%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--tono), white 45%) 0%, transparent 70%); opacity: .55;
+  filter: blur(10px); transition: opacity .6s;
+}
+.flota { position: relative; height: 100%; width: 100%; display: grid; place-items: end center; animation: flotar 6s ease-in-out infinite; }
+@keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.frasco-3d {
+  position: relative; height: 100%; width: 100%; display: grid; place-items: end center;
+  transform-style: preserve-3d; transform: rotateY(var(--ry, -8deg)) rotateX(var(--rx, 2deg));
+  transition: transform .6s cubic-bezier(.2,.7,.2,1);
+}
+.frasco-3d img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%;
+  filter: drop-shadow(0 30px 30px rgba(0,0,0,.45)) drop-shadow(0 6px 10px rgba(0,0,0,.35));
+}
+/* reflejo de luz que recorre el vidrio, recortado con la silueta del frasco */
+.frasco-3d .brillo {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+  background: linear-gradient(105deg, transparent calc(var(--luz, 38%) - 18%), rgba(255,255,255,.85) var(--luz, 38%), transparent calc(var(--luz, 38%) + 14%));
+  -webkit-mask: var(--mascara) 50% 100% / contain no-repeat; mask: var(--mascara) 50% 100% / contain no-repeat;
+  transition: opacity .45s;
+}
+.sombra { /* sombra en el piso */
+  position: absolute; bottom: 2%; left: 50%; width: 62%; height: 7%; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent); filter: blur(4px);
+  animation: sombra 6s ease-in-out infinite;
+}
+@keyframes sombra { 0%, 100% { transform: translateX(-50%) scale(1); opacity: 1; } 50% { transform: translateX(-50%) scale(.86); opacity: .7; } }
+.hero-destacado:hover .frasco-3d img { transform: scale(1.03); }
 
 /* Ficha a la derecha: datos, precio, lista numerada */
 .hero-ficha { display: grid; gap: 1.6rem; justify-self: end; width: min(100%, 320px); }
@@ -617,7 +645,7 @@ h1, h2, h3, p { margin: 0; }
   border: 1px solid rgba(255,255,255,.25); border-radius: 999px 999px 6px 6px; background: rgba(255,255,255,.08);
   opacity: .6; transition: opacity .3s, transform .35s var(--ease), border-color .3s;
 }
-.frasco-btn img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.frasco-btn img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 85%; padding: 3px 2px; }
 .frasco-btn:hover { opacity: .9; }
 .frasco-btn[aria-selected="true"] { opacity: 1; border-color: var(--kova); transform: translateY(-4px); }
 .frasco-btn .barra { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--kova); transform: scaleX(0); transform-origin: 0 50%; }
@@ -630,7 +658,8 @@ h1, h2, h3, p { margin: 0; }
 }
 .hero.cambiando [data-hero-titulo], .hero.cambiando [data-hero-desc], .hero.cambiando [data-hero-pill], .hero.cambiando [data-hero-nota],
 .hero.cambiando .hero-ficha dd, .hero.cambiando .hero-precio { opacity: 0; filter: blur(8px); transform: translateY(8px); }
-.hero.cambiando .hero-destacado img { opacity: 0; filter: blur(10px); transform: scale(1.08); }
+.hero.cambiando .hero-destacado img { opacity: 0; filter: blur(10px); transform: translateY(20px) scale(.96); }
+.hero.cambiando .frasco-3d .brillo { opacity: 0; }
 .hero.cambiando .hero-fantasma { opacity: 0; filter: blur(12px); }
 @keyframes avance { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
@@ -711,7 +740,7 @@ h1, h2, h3, p { margin: 0; }
   .hero { padding-top: calc(var(--h-top) + var(--h-barra) + env(safe-area-inset-top) + 1.6rem); }
   .hero-grid { grid-template-columns: 1fr auto; grid-template-areas: "copy foto" "ficha foto"; }
   .hero-copy { grid-area: copy; }
-  .hero-destacado { grid-area: foto; height: min(60vh, 520px); }
+  .hero-destacado { grid-area: foto; height: min(60vh, 520px); width: clamp(220px, 34vw, 320px); }
   .hero-ficha { grid-area: ficha; justify-self: start; }
   .hero-lista { display: none; }
 }
@@ -738,7 +767,8 @@ h1, h2, h3, p { margin: 0; }
   .hero-titulo { grid-area: tit; margin: .6rem 0 0; font-size: clamp(2.3rem, 11vw, 3rem); max-width: 12ch; }
   .hero-pill { grid-area: pill; margin: .3rem 0 0; font-size: 1rem; }
   .hero-desc, .hero-nota { display: none; }
-  .hero-destacado { grid-area: foto; margin-top: 1.1rem; height: min(52svh, 440px); width: auto; }
+  .hero-destacado { grid-area: foto; margin-top: .4rem; height: min(44svh, 360px); width: min(76vw, 280px); }
+  .frasco-3d { transform: rotateY(-10deg) rotateX(2deg); }
   .hero-fantasma { top: 47%; font-size: 32vw; -webkit-text-stroke-width: 1px; }
   .hero-ficha { display: contents; }
   .hero-datos, .hero-lista { display: none; }
@@ -768,6 +798,7 @@ h1, h2, h3, p { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .rv, .perfume .entra { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
+  .flota, .sombra, .frascos.auto .frasco-btn .barra { animation: none !important; }
 }
 
 /* ---------- Encuadre de fotos y diseño "revista" ----------

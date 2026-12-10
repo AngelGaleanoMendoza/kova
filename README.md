@@ -27,3 +27,7 @@ Se compra por **aroma**, no por marca: el hero son seis tiras de familias olfati
 
 ## Publicar
 Cualquier hosting estático: Vercel, Netlify, GitHub Pages o Hostinger. Sube la carpeta completa.
+
+## Frascos sin fondo
+
+El inicio muestra cada perfume recortado, sin fondo, desde `assets/bottles/<id>.webp`. Para un perfume nuevo, genera su recorte con `python tools/recortar_frascos.py assets/products assets/bottles <id>` (instrucciones dentro del script). Si falta el recorte, se usa la foto normal.
