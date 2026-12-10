@@ -512,31 +512,39 @@ h1, h2, h3, p { margin: 0; }
 .nav a[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.2rem; height: 2px; background: var(--kova); }
 .nav + .moneda { margin-left: 0; }
 
-/* Hero: perfume destacado en ventana de arco, fondo teñido por su aroma */
+/* Hero: perfume destacado en ventana de arco. El fondo toma el color y los
+   ingredientes de cada perfume (--tono se calcula desde su foto en app.js). */
+@property --tono { syntax: "<color>"; inherits: true; initial-value: hsl(40 40% 22%); }
 .hero {
+  --tono: hsl(40 40% 22%);
   justify-content: center; gap: clamp(1.2rem, 2.4vw, 2.2rem); min-height: 100svh;
   padding-top: calc(var(--pad) * .6 + 4.6rem + var(--h-barra)); padding-bottom: clamp(1.2rem, 2.4vw, 2rem);
-  background: #120d0a;
+  background: #0b0806; transition: --tono 1.2s var(--ease);
 }
-.hero-fondo { position: absolute; inset: -60px; z-index: -2; overflow: hidden; }
+.hero-fondo {
+  position: absolute; inset: -40px; z-index: -2; overflow: hidden;
+  background: radial-gradient(55% 65% at 50% 52%, color-mix(in oklab, var(--tono), white 16%) 0%, var(--tono) 45%, color-mix(in oklab, var(--tono), black 62%) 100%);
+}
+/* La foto del perfume, ampliada sobre sus ingredientes, se funde con el color */
 .hero-fondo .capa {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  filter: blur(46px) saturate(1.35) brightness(.8); transform: scale(1.15); opacity: 0;
-  transition: opacity 1.2s var(--ease), transform 6s ease-out;
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%;
+  filter: blur(7px) saturate(1.25); transform: scale(1.25); opacity: 0; mix-blend-mode: luminosity;
+  transition: opacity 1.2s var(--ease), transform 7s ease-out;
 }
-.hero-fondo .capa.on { opacity: .9; transform: scale(1.05); }
+.hero-fondo .capa.on { opacity: .55; transform: scale(1.12); }
 .hero-fondo::after {
-  content: ""; position: absolute; inset: 0;
+  content: ""; position: absolute; inset: 0; z-index: 2;
   background:
-    radial-gradient(60% 70% at 50% 55%, transparent 0%, rgba(10,8,6,.35) 60%, rgba(10,8,6,.85) 100%),
-    linear-gradient(180deg, rgba(10,8,6,.55), transparent 25%, transparent 70%, rgba(10,8,6,.8));
+    radial-gradient(45% 55% at 50% 52%, color-mix(in oklab, var(--tono), transparent 30%) 0%, transparent 70%),
+    radial-gradient(80% 90% at 50% 50%, transparent 40%, rgba(8,6,4,.7) 100%),
+    linear-gradient(180deg, rgba(8,6,4,.5), transparent 22%, transparent 72%, rgba(8,6,4,.75));
 }
 /* Palabra gigante de fondo (la familia de aroma) */
 .hero-fantasma {
   position: absolute; z-index: -1; left: 50%; top: 52%; transform: translate(-50%, -50%); margin: 0;
   font-family: var(--serif); font-style: italic; font-weight: 400; white-space: nowrap; pointer-events: none;
   font-size: clamp(6rem, 19vw, 22rem); line-height: 1; letter-spacing: -.02em;
-  color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.22);
+  color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.3);
   transition: opacity .5s var(--ease), filter .5s var(--ease);
 }
 .hero-grid {

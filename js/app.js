@@ -95,8 +95,42 @@
   });
   $("[data-hero-add]").addEventListener("click", e => { if (heroProd && !heroProd.agotado) agregar(heroProd.id, e.currentTarget); });
 
-  // Precarga de fondos y frascos para que el cambio sea instantáneo
-  claves.forEach(k => { new Image().src = F[k].img; const d = destacadoDe(k); if (d) new Image().src = img(d); });
+  // Tono de cada perfume: se saca de su propia foto (la parte de arriba, donde están los
+  // ingredientes) para teñir el fondo del inicio con su color, sin configurar nada a mano.
+  const tonos = {};
+  function tonoDe(p, listo) {
+    if (tonos[p.id]) return listo(tonos[p.id]);
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const c = document.createElement("canvas"), W = 24, H = 60; c.width = W; c.height = H;
+        const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, W, H);
+        const px = x.getImageData(0, 0, W, Math.round(H * .45)).data;
+        let r = 0, g = 0, b = 0, peso = 0;
+        for (let i = 0; i < px.length; i += 4) {
+          const R = px[i], G = px[i + 1], B = px[i + 2], mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+          const w = (mx - mn) / 255 + .02; // los colores vivos pesan más que blancos y grises
+          r += R * w; g += G * w; b += B * w; peso += w;
+        }
+        // Normaliza a un tono profundo: misma matiz, saturado y oscuro para que el texto se lea
+        let [h, sat] = rgbAHsl(r / peso, g / peso, b / peso);
+        tonos[p.id] = `hsl(${Math.round(h)} ${Math.round(Math.max(sat, .45) * 100)}% 30%)`;
+      } catch { tonos[p.id] = "hsl(40 40% 18%)"; }
+      listo(tonos[p.id]);
+    };
+    im.onerror = () => listo(tonos[p.id] = "hsl(40 40% 18%)");
+    im.src = img(p);
+  }
+  function rgbAHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    if (!d) return [0, 0, l];
+    const s = d / (1 - Math.abs(2 * l - 1));
+    const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [(h * 60 + 360) % 360, s, l];
+  }
+  // Precarga de frascos y sus tonos para que el cambio sea instantáneo
+  claves.forEach(k => { const d = destacadoDe(k); if (d) tonoDe(d, () => {}); });
 
   function pintarHero(k, primera) {
     heroFam = k;
@@ -109,11 +143,13 @@
     });
     $$("[data-sel-lista]").forEach(b => b.setAttribute("aria-current", b.dataset.selLista === k ? "true" : "false"));
     $("[data-hero-cuenta]").textContent = `${pad(claves.indexOf(k) + 1)} / ${pad(claves.length)}`;
-    // Fondo difuminado: cruza entre dos capas
+    // Fondo con la foto y el color del propio perfume: cruza entre dos capas
     const visible = fondoA.classList.contains("on") ? fondoA : fondoB;
     const oculta = visible === fondoA ? fondoB : fondoA;
-    if (primera) visible.src = f.img;
-    else { oculta.src = f.img; oculta.classList.add("on"); visible.classList.toggle("on", false); }
+    const fondo = d ? img(d) : f.img;
+    if (primera) visible.src = fondo;
+    else { oculta.src = fondo; oculta.classList.add("on"); visible.classList.toggle("on", false); }
+    if (d) tonoDe(d, t => { if (heroFam === k) hero.style.setProperty("--tono", t); });
 
     const aplicar = () => {
       heroProd = d;
