@@ -2,7 +2,13 @@
   const P = window.PRODUCTOS, F = window.FAMILIAS, CFG = window.KOVA_CONFIG;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const money = n => "$" + n.toFixed(2);
+  /* Moneda: los precios están en USD; C$ se calcula con la tasa de KOVA_CONFIG */
+  let moneda = "USD";
+  try { if (localStorage.getItem("kova-moneda") === "NIO") moneda = "NIO"; } catch {}
+  const TASA = CFG.tasaCordoba || 37, MAYOR = CFG.mayoristaDesde || 3;
+  const money = n => moneda === "NIO"
+    ? "C$" + Math.round(n * TASA).toLocaleString("es-NI")
+    : "$" + n.toFixed(2);
   const img = p => `assets/products/${p.id}.jpg`;
   const porId = id => P.find(p => p.id === id);
   const para = p => (p.para === "el" ? "para él" : "para ella");
@@ -400,6 +406,8 @@
           <button type="button" data-mas="${id}" aria-label="Agregar uno de ${p.nombre}">${ic("plus")}</button></div></div>
         <p class="precio">${money(p.precio * bolsa[id])}</p></li>`; }).join("");
     $("[data-total]").textContent = money(total);
+    const may = $("[data-mayorista-bolsa]");
+    if (may) may.hidden = cant < MAYOR;
     $("[data-bolsa-vacia]").hidden = cant > 0;
     $("[data-bolsa-form]").hidden = cant === 0;
   }
@@ -417,7 +425,7 @@
     const ids = Object.keys(bolsa).filter(id => porId(id));
     const lineas = ids.map(id => { const p = porId(id); return `- ${bolsa[id]} x ${p.marca} ${p.nombre}: ${money(p.precio * bolsa[id])}`; });
     const total = ids.reduce((s, id) => s + bolsa[id] * porId(id).precio, 0);
-    const msg = `Hola Kova, quiero hacer este pedido:\n\n${lineas.join("\n")}\n\nTotal: ${money(total)}\nNombre: ${d.get("nombre")}\nCiudad: ${d.get("ciudad")}\nPago: ${d.get("pago")}`;
+    const msg = `Hola Kova, quiero hacer este pedido:\n\n${lineas.join("\n")}\n\nTotal: ${money(total)}\nNombre: ${d.get("nombre")}\nCiudad: ${d.get("ciudad")}\nPago: ${d.get("pago")}\nMoneda: ${moneda === "NIO" ? `córdobas (tasa ${TASA})` : "dólares"}`;
     window.open(wa(msg), "_blank", "noopener");
   });
 
@@ -431,6 +439,22 @@
     el.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("on"), 2000);
   }
 
+  function pintarMoneda() {
+    $$("[data-moneda]").forEach(b => b.setAttribute("aria-pressed", b.dataset.moneda === moneda));
+    $$("[data-tasa]").forEach(el => { el.textContent = `Tipo de cambio C$${TASA} por dólar`; });
+  }
+  $$("[data-moneda]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.moneda === moneda) return;
+    moneda = b.dataset.moneda;
+    try { localStorage.setItem("kova-moneda", moneda); } catch {}
+    pintarMoneda(); render(); pintarBolsa(); pintarHero(heroFam, true);
+    if (!pf.hidden && pfActual) pintarPerfume(pfActual);
+  }));
+  $$("[data-wa-mayorista]").forEach(a => {
+    a.href = wa(`Hola Kova, quiero el catálogo con precios especiales de mayorista (a partir de ${MAYOR} unidades).`);
+    a.target = "_blank"; a.rel = "noopener";
+  });
+  pintarMoneda();
   render(); pintarBolsa(); pintarHero(heroFam, true); observar(); alScroll();
   if (location.hash.startsWith("#perfume/")) leerHash();
 })();

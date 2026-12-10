@@ -545,6 +545,32 @@ h1, h2, h3, p { margin: 0; }
   .pf-tile { aspect-ratio: auto; height: 70vh; }
 }
 
+
+/* ---------- Moneda y mayoristas ---------- */
+.moneda { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
+.nav + .moneda { margin-left: 1.4rem; }
+.moneda button { border: 0; background: none; color: rgba(255,255,255,.65); font-weight: 600; font-size: .82rem; padding: .35rem .7rem; border-radius: 999px; cursor: pointer; min-width: 2.6rem; }
+.moneda button[aria-pressed="true"] { background: var(--kova); color: var(--carbon); }
+.mayorista {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem 1.4rem;
+  margin-top: 3.4rem; padding: 1.4rem 1.6rem; border-radius: var(--r);
+  background: var(--noche); color: #fff; position: relative; overflow: hidden;
+}
+.mayorista::before { content: ""; position: absolute; width: 40%; height: 180%; right: -10%; top: -40%; background: var(--kova); opacity: .18; filter: blur(70px); border-radius: 50%; }
+.may-ic { width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; background: var(--kova); color: var(--carbon); }
+.mayorista strong { font-size: 1.2rem; font-weight: 600; letter-spacing: -.02em; }
+.mayorista p { opacity: .7; font-size: .92rem; margin-top: .2rem; }
+.mayorista .tasa { display: block; opacity: .75; font-size: .8rem; margin-top: .2rem; }
+.mayorista .btn { position: relative; }
+.may-bolsa { font-size: .85rem; padding: .6rem .8rem; border-radius: 10px; background: rgba(255,216,84,.2); }
+.may-bolsa a { color: inherit; font-weight: 600; }
+@media (max-width: 900px) { .moneda { margin-left: auto; } .moneda + .bolsa-btn { margin-left: .5rem; } }
+@media (max-width: 560px) {
+  .moneda button { padding: .35rem .55rem; min-width: 2.3rem; }
+  .mayorista { grid-template-columns: auto 1fr; padding: 1.2rem; }
+  .mayorista .btn { grid-column: 1 / -1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rv, .perfume .entra { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
 }

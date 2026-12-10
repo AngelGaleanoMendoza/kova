@@ -6,6 +6,10 @@ window.KOVA_CONFIG = {
   // Número de WhatsApp del negocio, con código de país y sin espacios ni "+".
   whatsapp: "50584042102",
   moneda: "USD",
+  // Tipo de cambio para mostrar precios en córdobas (C$). Los precios se escriben en dólares.
+  tasaCordoba: 37,
+  // Desde cuántas unidades aplica precio especial de mayorista (se cotiza por WhatsApp).
+  mayoristaDesde: 3,
 };
 
 window.FAMILIAS = {
