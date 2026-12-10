@@ -1,0 +1,14 @@
+# Copia duplicada del proyecto (idéntica a la raíz)
+/kova-perfumeria/
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencias y builds (por si se agregan)
+node_modules/
+dist/
+.env
+.env.*

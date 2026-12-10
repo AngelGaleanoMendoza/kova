@@ -1,0 +1,22 @@
+# Kova Perfumería — sitio web
+
+Tienda de perfumes en HTML, CSS y JavaScript sin dependencias ni build. Se abre `index.html` y funciona.
+
+## La idea
+Se compra por **aroma**, no por marca: el hero son seis tiras de familias olfativas (cítricos, aromáticos, dulces, frutales, florales, especiados) con la misma estética de los catálogos impresos de Kova. Al tocar una, el catálogo se filtra. El pedido se arma en una bolsa y se envía por WhatsApp con el total, nombre, ciudad y forma de pago (efectivo o transferencia).
+
+## Estructura
+- `index.html` — página
+- `css/styles.css` — estilos y tokens de marca (amarillo `#FFD854`, carbón `#1E1E1E`)
+- `js/products.js` — **catálogo y configuración** (aquí se editan precios, agotados y el WhatsApp)
+- `js/app.js` — filtros, detalle, bolsa y mensaje de WhatsApp
+- `assets/products/` — fotos de producto recortadas de los catálogos (nombre = `id` del producto)
+- `assets/notes/` — fotos de las familias de aroma
+- `assets/kova-logo.png` — wordmark KOVA con fondo transparente
+
+## Pendientes
+- Confirmar precio de 212 Sexy Women y 212 Women (en el catálogo están tapados por "Sold out"; quedó $90).
+- El logo original dice "PEFUMERIA" (falta la R). En el sitio se usa solo "KOVA" + "Perfumería" escrito bien.
+
+## Publicar
+Cualquier hosting estático: Vercel, Netlify, GitHub Pages o Hostinger. Sube la carpeta completa.
