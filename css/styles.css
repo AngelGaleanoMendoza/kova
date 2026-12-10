@@ -599,3 +599,48 @@ h1, h2, h3, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .rv, .perfume .entra { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
 }
+
+/* ---------- Encuadre de fotos y diseño "revista" ----------
+   Las fotos de producto son muy verticales (330×823). Se respetan sus proporciones
+   en vez de recortarlas al cuadrado, y en celular el contenido se acomoda alrededor. */
+.card-foto { aspect-ratio: 330 / 640; }
+.card-foto img { object-position: 50% 100%; transform: scale(1.04); transform-origin: 50% 100%; }
+.card-foto:hover img { transform: scale(1.08); }
+.pf-tile.frasco img { object-position: 50% 100%; transform: scale(1.04); transform-origin: 50% 100%; }
+
+@media (max-width: 560px) {
+  /* Hero: título y texto a la izquierda, frasco completo a la derecha */
+  .hero-grid {
+    display: grid; grid-template-columns: 1fr 44%; column-gap: 1rem; row-gap: .7rem; align-items: end;
+    grid-template-areas: "eye foto" "tit foto" "desc foto" "acc acc";
+  }
+  .hero-copy { display: contents; }
+  .eyebrow { grid-area: eye; align-self: start; }
+  .eyebrow .raya { width: 1.6rem; }
+  .hero-titulo { grid-area: tit; margin: 0; font-size: clamp(2.3rem, 11.5vw, 3rem); overflow-wrap: anywhere; }
+  .hero-desc { grid-area: desc; display: block; font-size: .88rem; line-height: 1.5; margin: 0; }
+  .hero-acciones { grid-area: acc; margin-top: .6rem; }
+  .hero-destacado { grid-area: foto; width: 100%; aspect-ratio: 330 / 760; justify-self: stretch; border-radius: 16px; }
+  .hero-destacado img { object-position: 50% 100%; transform-origin: 50% 100%; transform: scale(1.04); }
+  .hero.cambiando .hero-destacado img { transform: scale(1.08); }
+  .hero-etiqueta { left: .4rem; right: .4rem; bottom: .4rem; padding: .45rem .55rem; grid-template-columns: 1fr; gap: 0; border-radius: 10px; }
+  .hero-etiqueta small { font-size: .58rem; }
+  .hero-etiqueta strong { font-size: .78rem; line-height: 1.2; }
+  .hero-etiqueta span { font-size: .9rem; }
+  .selector { order: 0; }
+
+  /* Catálogo tipo revista: cada 5 perfumes uno ocupa todo el ancho con la foto al lado */
+  .grid .card:nth-child(5n+1) {
+    grid-column: 1 / -1; display: grid; grid-template-columns: 44% 1fr; column-gap: 1rem;
+    grid-template-rows: 1fr auto auto; align-items: end;
+  }
+  .grid .card:nth-child(5n+1) .card-foto { grid-row: 1 / 4; aspect-ratio: 330 / 760; }
+  .grid .card:nth-child(5n+1) .pie-foto { grid-column: 2; align-self: end; padding-top: 0; flex: none; }
+  .grid .card:nth-child(5n+1) .pie-foto strong { font-size: 1.5rem; letter-spacing: -.03em; line-height: 1.05; }
+  .grid .card:nth-child(5n+1) .pie-foto span { font-size: .85rem; }
+  .grid .card:nth-child(5n+1) .card-pie { grid-column: 2; }
+  .grid .card:nth-child(5n+1) .card-pie .precio { font-size: 1.5rem; }
+
+  /* Pantalla de perfume: frasco completo y familia al lado con la misma altura */
+  .pf-tile { aspect-ratio: 330 / 640; }
+}
