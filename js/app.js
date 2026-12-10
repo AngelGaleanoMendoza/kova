@@ -407,7 +407,11 @@
         <p class="precio">${money(p.precio * bolsa[id])}</p></li>`; }).join("");
     $("[data-total]").textContent = money(total);
     const may = $("[data-mayorista-bolsa]");
-    if (may) may.hidden = cant < MAYOR;
+    if (may) {
+      const nivel = cant >= 12 ? "Compra por volumen" : cant >= 6 ? "Compra preferencial" : "Precio emprendedor";
+      may.hidden = cant < MAYOR;
+      $("[data-nivel-txt]").textContent = `Con ${cant} unidades aplicas a ${nivel}.`;
+    }
     $("[data-bolsa-vacia]").hidden = cant > 0;
     $("[data-bolsa-form]").hidden = cant === 0;
   }
@@ -441,7 +445,7 @@
 
   function pintarMoneda() {
     $$("[data-moneda]").forEach(b => b.setAttribute("aria-pressed", b.dataset.moneda === moneda));
-    $$("[data-tasa]").forEach(el => { el.textContent = `Tipo de cambio C$${TASA} por dólar`; });
+    $$("[data-tasa]").forEach(el => { el.textContent = `Precios en dólares o córdobas (C$${TASA} por dólar)`; });
   }
   $$("[data-moneda]").forEach(b => b.addEventListener("click", () => {
     if (b.dataset.moneda === moneda) return;
@@ -451,7 +455,7 @@
     if (!pf.hidden && pfActual) pintarPerfume(pfActual);
   }));
   $$("[data-wa-mayorista]").forEach(a => {
-    a.href = wa(`Hola Kova, quiero el catálogo con precios especiales de mayorista (a partir de ${MAYOR} unidades).`);
+    a.href = wa("Hola Kova, quiero el catálogo de Kova Business con las condiciones comerciales (desde 3 unidades).");
     a.target = "_blank"; a.rel = "noopener";
   });
   pintarMoneda();

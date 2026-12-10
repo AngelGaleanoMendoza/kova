@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bodoni+Moda:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=9">
+  <link rel="stylesheet" href="css/styles.css?v=10">
 </head>
 <body>
   <!-- Iconos (trazo tipo Lucide). Se usan con <svg class="i"><use href="#i-nombre"/></svg> -->
@@ -53,6 +53,7 @@
     <nav class="nav" aria-label="Principal">
       <a href="#catalogo" data-ir>Catálogo</a>
       <a href="#marcas" data-ir>Marcas</a>
+      <a href="#business" data-ir>Kova Business</a>
       <a href="#como-comprar" data-ir>Cómo comprar</a>
     </nav>
     <div class="moneda" role="group" aria-label="Moneda de los precios">
@@ -138,17 +139,31 @@
       </div>
 
       <ul class="grid" data-grid></ul>
-      <aside class="mayorista rv">
-        <span class="may-ic"><svg class="i"><use href="#i-bag"/></svg></span>
-        <div>
-          <strong>Precios especiales para mayoristas</strong>
-          <p>A partir de 3 unidades. Solicita nuestro catálogo por WhatsApp. <span class="tasa" data-tasa></span></p>
-        </div>
-        <a class="btn" href="#" data-wa-mayorista><svg class="i"><use href="#i-message"/></svg>Pedir catálogo</a>
-      </aside>
       <div class="vacio" data-vacio hidden>
         <p>No hay perfumes con esa combinación.</p>
         <button type="button" class="btn-sec" data-reset>Ver todo el catálogo</button>
+      </div>
+    </section>
+
+    <!-- Kova Business: condiciones comerciales -->
+    <section class="pantalla oscura business" id="business" aria-labelledby="biz-t">
+      <div class="glow g5" aria-hidden="true"></div>
+      <div class="cabeza">
+        <div>
+          <p class="eyebrow rv"><span>Kova Business</span><span class="raya"></span></p>
+          <h2 id="biz-t" class="titulo rv" style="--d:1">Condiciones comerciales</h2>
+        </div>
+        <p class="linea rv" style="--d:2">Para emprendedores y negocios. Puedes combinar fragancias. <span data-tasa></span>.</p>
+      </div>
+      <ol class="niveles">
+        <li class="rv" style="--d:2"><span class="nivel-n">01</span><h3>Compra individual</h3><p class="nivel-desde">1 a 2 unidades</p><p>Precios regulares para todos nuestros clientes.</p></li>
+        <li class="rv" style="--d:3"><span class="nivel-n">02</span><h3>Precio emprendedor</h3><p class="nivel-desde">Desde 3 unidades</p><p>Precios especiales en referencias seleccionadas. Puedes combinar fragancias.</p></li>
+        <li class="rv" style="--d:4"><span class="nivel-n">03</span><h3>Compra preferencial</h3><p class="nivel-desde">Desde 6 unidades</p><p>Beneficios adicionales por volumen.</p></li>
+        <li class="rv" style="--d:5"><span class="nivel-n">04</span><h3>Compra por volumen</h3><p class="nivel-desde">Desde 12 unidades</p><p>Condiciones comerciales preferenciales.</p></li>
+      </ol>
+      <div class="biz-pie rv">
+        <p><svg class="i"><use href="#i-shield"/></svg>Todos nuestros productos son 100% originales.</p>
+        <a class="btn" href="#" data-wa-mayorista><svg class="i"><use href="#i-message"/></svg>Solicitar catálogo por WhatsApp</a>
       </div>
     </section>
 
@@ -216,7 +231,7 @@
         <label class="radio"><input type="radio" name="pago" value="Transferencia"> Transferencia</label>
       </fieldset>
       <div class="total"><span>Total</span><span class="precio" data-total></span></div>
-      <p class="may-bolsa" data-mayorista-bolsa hidden>Llevas 3 o más: <a href="#" data-wa-mayorista>pide tu precio de mayorista</a>.</p>
+      <p class="may-bolsa" data-mayorista-bolsa hidden><span data-nivel-txt></span> <a href="#" data-wa-mayorista>Pide tu precio por WhatsApp</a>.</p>
       <button class="btn" type="submit"><svg class="i"><use href="#i-message"/></svg>Enviar pedido por WhatsApp</button>
       <p class="fino">Se abre WhatsApp con tu pedido listo para enviar. El envío se cotiza según tu ciudad.</p>
     </form>
@@ -225,7 +240,7 @@
   <div class="toast" data-toast role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="js/products.js?v=9"></script>
-  <script src="js/app.js?v=9"></script>
+  <script src="js/products.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
 </body>
 </html>
