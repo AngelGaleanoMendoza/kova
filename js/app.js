@@ -60,22 +60,101 @@
   try { bolsa = JSON.parse(localStorage.getItem("kova-bolsa") || "{}"); } catch { bolsa = {}; }
   const guardar = () => { try { localStorage.setItem("kova-bolsa", JSON.stringify(bolsa)); } catch {} };
 
-  /* ---------- Aromas ---------- */
-  const notas = $("[data-notas]");
-  notas.innerHTML = Object.entries(F).map(([k, f], i) => {
+  /* ---------- Hero: selector de aromas ---------- */
+  const hero = $(".hero"), selector = $("[data-selector]");
+  const claves = Object.keys(F);
+  const fondoA = $("[data-fondo-a]"), fondoB = $("[data-fondo-b]");
+  let heroFam = claves[0], heroProd = null, rotacion = null;
+  const DUR = 6000;
+
+  const destacadoDe = k => P.find(p => p.familia === k && !p.agotado) || P.find(p => p.familia === k);
+
+  selector.innerHTML = claves.map(k => {
     const n = P.filter(p => p.familia === k).length;
-    return `<li class="rv" style="--d:${i + 2}">
-      <button class="nota-btn" type="button" data-familia="${k}" aria-pressed="false">
-        <span class="nota-foto"><img src="${f.img}" alt="" loading="eager"><span class="nota-ic">${ic(k)}</span></span>
-        <span class="pie-foto"><strong>${f.nombre}</strong><span>${f.describe} · ${n} ${n === 1 ? "perfume" : "perfumes"}</span></span>
-      </button></li>`;
+    return `<button class="sel-btn" type="button" role="tab" aria-selected="false" data-sel="${k}">
+      <span class="sel-ic">${ic(k)}</span>
+      <span class="sel-txt"><strong>${F[k].nombre}</strong><small>${n} ${n === 1 ? "perfume" : "perfumes"}</small></span>
+    </button>`;
   }).join("");
-  notas.addEventListener("click", e => {
-    const b = e.target.closest("[data-familia]"); if (!b) return;
-    estado.familia = estado.familia === b.dataset.familia ? "" : b.dataset.familia;
-    render();
-    if (estado.familia) irA("#catalogo");
+  selector.style.setProperty("--dur", DUR + "ms");
+
+  // Precarga de fondos y frascos para que el cambio sea instantáneo
+  claves.forEach(k => { new Image().src = F[k].img; const d = destacadoDe(k); if (d) new Image().src = img(d); });
+
+  function pintarHero(k, primera) {
+    heroFam = k;
+    const f = F[k], d = destacadoDe(k), n = P.filter(p => p.familia === k).length;
+    $$(".sel-btn", selector).forEach(b => {
+      const on = b.dataset.sel === k;
+      b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1;
+      if (on && selector.classList.contains("auto")) { b.style.animation = "none"; void b.offsetWidth; b.style.animation = ""; }
+    });
+    // Fondo difuminado: cruza entre dos capas
+    const visible = fondoA.classList.contains("on") ? fondoA : fondoB;
+    const oculta = visible === fondoA ? fondoB : fondoA;
+    if (primera) visible.src = f.img;
+    else { oculta.src = f.img; oculta.classList.add("on"); visible.classList.toggle("on", false); }
+
+    const aplicar = () => {
+      $("[data-hero-titulo]").textContent = f.nombre;
+      $("[data-hero-desc]").textContent = `${f.describe}. ${n} ${n === 1 ? "perfume" : "perfumes"} con este aroma, originales y listos para enviar.`;
+      $("[data-hero-ver-txt]").textContent = `Ver ${n === 1 ? "el perfume" : `los ${n} perfumes`}`;
+      heroProd = d;
+      if (d) {
+        $("[data-hero-img]").src = img(d);
+        $("[data-hero-img]").alt = `Frasco de ${d.marca} ${d.nombre}`;
+        $("[data-hero-nombre]").textContent = d.nombre;
+        $("[data-hero-precio]").textContent = money(d.precio);
+        $("[data-hero-foto]").setAttribute("aria-label", `Ver ${d.marca} ${d.nombre}`);
+        $("[data-hero-destacado]").textContent = `Ver ${d.nombre}`;
+      }
+      hero.classList.toggle("cambiando", false);
+    };
+    if (primera || sinMovimiento) aplicar();
+    else { hero.classList.add("cambiando"); setTimeout(aplicar, 380); }
+  }
+
+  function siguienteAuto() { pintarHero(claves[(claves.indexOf(heroFam) + 1) % claves.length]); }
+  function iniciarRotacion() {
+    if (sinMovimiento) return;
+    selector.classList.add("auto");
+    clearInterval(rotacion); rotacion = setInterval(siguienteAuto, DUR);
+  }
+  function detenerRotacion() { clearInterval(rotacion); rotacion = null; selector.classList.toggle("auto", false); }
+
+  let tocado = false;
+  selector.addEventListener("click", e => {
+    const b = e.target.closest("[data-sel]"); if (!b) return;
+    tocado = true; detenerRotacion();
+    if (b.dataset.sel !== heroFam) pintarHero(b.dataset.sel);
   });
+  // Flechas del teclado dentro del selector (patrón de pestañas)
+  selector.addEventListener("keydown", e => {
+    if (!["ArrowRight", "ArrowLeft"].includes(e.key)) return;
+    const i = claves.indexOf(heroFam), j = (i + (e.key === "ArrowRight" ? 1 : -1) + claves.length) % claves.length;
+    tocado = true; detenerRotacion(); pintarHero(claves[j]); $(`[data-sel="${claves[j]}"]`, selector).focus();
+  });
+  // La rotación automática se pausa si el hero no está a la vista o la pestaña está oculta,
+  // y se apaga para siempre en cuanto la persona elige un aroma.
+  if ("IntersectionObserver" in window) {
+    let heroVisible = true;
+    new IntersectionObserver(([e]) => {
+      heroVisible = e.isIntersecting;
+      if (!heroVisible) detenerRotacion(); else if (!tocado) iniciarRotacion();
+    }, { threshold: 0.35 }).observe(hero);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) detenerRotacion(); else if (heroVisible && !tocado) iniciarRotacion();
+    });
+  }
+
+  $("[data-hero-ver]").addEventListener("click", e => {
+    e.preventDefault();
+    tocado = true; detenerRotacion();
+    estado.familia = heroFam; render(); irA("#catalogo");
+  });
+  const verDestacado = () => { tocado = true; detenerRotacion(); if (heroProd) abrirPerfume(heroProd.id); };
+  $("[data-hero-destacado]").addEventListener("click", verDestacado);
+  $("[data-hero-foto]").addEventListener("click", verDestacado);
 
   /* ---------- Filtros ---------- */
   const marcas = [...new Set(P.map(p => p.marca))];
@@ -139,7 +218,6 @@
     $("[data-resumen]").textContent = `${lista.length} ${lista.length === 1 ? "perfume original" : "perfumes originales"}${fam}. Toca uno para verlo de cerca.`;
 
     $$("[data-para]").forEach(b => b.setAttribute("aria-checked", b.dataset.para === estado.para));
-    $$(".nota-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.familia === estado.familia));
     $("[data-limpiar]").hidden = !estado.familia;
     if (estado.familia) $("[data-familia-activa]").textContent = F[estado.familia].nombre;
     observar($("[data-grid]"));
@@ -353,6 +431,6 @@
     el.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("on"), 2000);
   }
 
-  render(); pintarBolsa(); observar(); alScroll();
+  render(); pintarBolsa(); pintarHero(heroFam, true); observar(); alScroll();
   if (location.hash.startsWith("#perfume/")) leerHash();
 })();

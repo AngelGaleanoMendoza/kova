@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bodoni+Moda:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=5">
+  <link rel="stylesheet" href="css/styles.css?v=8">
 </head>
 <body>
   <!-- Iconos (trazo tipo Lucide). Se usan con <svg class="i"><use href="#i-nombre"/></svg> -->
@@ -30,6 +30,7 @@
       <symbol id="i-message" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
       <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
       <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+      <symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></symbol>
       <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
       <!-- Familias de aroma -->
       <symbol id="i-citricos" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M12 6.5v11M6.5 12h11M8.1 8.1l7.8 7.8M15.9 8.1l-7.8 7.8"/></symbol>
@@ -62,25 +63,44 @@
   </header>
 
   <main>
-    <!-- Pantalla 1: aromas (mismo esquema de la galería: título, línea corta, imágenes con pie) -->
+    <!-- Pantalla 1: selector de aromas con fondo difuminado y perfume destacado -->
     <section class="pantalla oscura hero" id="inicio" aria-labelledby="hero-t">
-      <div class="glow g1" aria-hidden="true"></div>
-      <div class="glow g2" aria-hidden="true"></div>
-      <div class="glow g3" aria-hidden="true"></div>
-
-      <div class="cabeza">
-        <h1 id="hero-t" class="titulo rv">Elige por cómo huele.</h1>
-        <p class="linea rv" style="--d:1">No necesitas saber de marcas. Toca un aroma y te mostramos los perfumes que lo llevan.</p>
+      <div class="hero-fondo" aria-hidden="true">
+        <img class="capa on" data-fondo-a alt="">
+        <img class="capa" data-fondo-b alt="">
       </div>
-      <ul class="notas" data-notas aria-label="Familias de aroma"></ul>
+      <div class="glow g1" aria-hidden="true"></div>
 
-      <ul class="promesas rv" style="--d:4">
-        <li><svg class="i"><use href="#i-truck"/></svg>Envíos a todo el país</li>
-        <li><svg class="i"><use href="#i-banknote"/></svg>Efectivo o transferencia</li>
-        <li><svg class="i"><use href="#i-shield"/></svg>Solo productos originales</li>
-      </ul>
-      <a class="bajar" href="#catalogo" data-ir aria-label="Ver catálogo"><svg class="i"><use href="#i-arrow-down"/></svg></a>
+      <div class="hero-grid">
+        <div class="hero-copy" data-hero-copy aria-live="polite">
+          <p class="eyebrow rv"><span data-hero-eyebrow>Elige por cómo huele</span><span class="raya"></span></p>
+          <h1 id="hero-t" class="hero-titulo rv" style="--d:1" data-hero-titulo></h1>
+          <p class="hero-desc rv" style="--d:2" data-hero-desc></p>
+          <div class="hero-acciones rv" style="--d:3">
+            <a class="btn" href="#catalogo" data-hero-ver><span data-hero-ver-txt>Ver perfumes</span><svg class="i"><use href="#i-arrow-right"/></svg></a>
+            <button class="btn-sec claro" type="button" data-hero-destacado>Ver destacado</button>
+          </div>
+        </div>
+        <button class="hero-destacado rv" style="--d:2" type="button" data-hero-foto aria-label="Ver perfume destacado">
+          <img data-hero-img alt="">
+          <span class="hero-etiqueta">
+            <small>Destacado</small>
+            <strong data-hero-nombre></strong>
+            <span data-hero-precio></span>
+          </span>
+        </button>
+      </div>
+
+      <div class="selector rv" style="--d:4" role="tablist" aria-label="Familias de aroma" data-selector></div>
     </section>
+
+    <!-- Beneficios -->
+    <ul class="beneficios" aria-label="Por qué comprar en Kova">
+      <li class="rv"><svg class="i"><use href="#i-truck"/></svg><strong>Envíos nacionales</strong><span>A todo el país</span></li>
+      <li class="rv" style="--d:1"><svg class="i"><use href="#i-banknote"/></svg><strong>Pagos fáciles</strong><span>Efectivo y transferencia</span></li>
+      <li class="rv" style="--d:2"><svg class="i"><use href="#i-shield"/></svg><strong>Productos originales</strong><span>100% garantizados</span></li>
+      <li class="rv" style="--d:3"><svg class="i"><use href="#i-gem"/></svg><strong>Selección exclusiva</strong><span>Marcas árabes y de diseñador</span></li>
+    </ul>
 
     <!-- Pantalla 2: catálogo -->
     <section class="pantalla clara catalogo" id="catalogo" aria-labelledby="cat-t">
@@ -192,7 +212,7 @@
   <div class="toast" data-toast role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="js/products.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/products.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
 </body>
 </html>
