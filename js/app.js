@@ -5,31 +5,76 @@
   const money = n => "$" + n.toFixed(2);
   const img = p => `assets/products/${p.id}.jpg`;
   const porId = id => P.find(p => p.id === id);
+  const para = p => (p.para === "el" ? "para él" : "para ella");
+  const ic = (n, cls = "i") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const wa = txt => `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(txt)}`;
+  const avisoWa = p => wa(`Hola Kova, ¿me avisan cuando vuelva ${p.marca} ${p.nombre}?`);
+  const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const estado = { para: "todos", familia: "", marca: "", orden: "" };
+  let listaActual = P.slice();
+
+  /* ---------- Scroll suave (Lenis) ---------- */
+  let lenis = null;
+  if (window.Lenis && !sinMovimiento) {
+    lenis = new Lenis({ duration: 1.15, easing: t => 1 - Math.pow(1 - t, 4), smoothWheel: true });
+    const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
+    requestAnimationFrame(raf);
+  }
+  const pausarScroll = () => { lenis?.stop(); document.documentElement.style.overflow = "hidden"; };
+  const reanudarScroll = () => { lenis?.start(); document.documentElement.style.overflow = ""; };
+  const irA = (destino, inmediato) => {
+    const el = typeof destino === "string" ? $(destino) : destino;
+    if (!el) return;
+    if (lenis) lenis.scrollTo(el, { offset: 0, immediate: !!inmediato });
+    else el.scrollIntoView({ behavior: inmediato || sinMovimiento ? "auto" : "smooth", block: "start" });
+  };
+  $$("[data-ir]").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault(); irA(a.getAttribute("href"));
+  }));
+
+  /* Progreso, header de vidrio y difuminados que se mueven con el scroll */
+  const barra = $("[data-progreso]"), top = $("[data-top]");
+  const glows = $$(".pantalla .glow").map(g => ({ g, sec: g.closest(".pantalla") }));
+  function alScroll() {
+    const y = window.scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    barra.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+    top.classList.toggle("solido", y > 40);
+    if (!sinMovimiento) glows.forEach(({ g, sec }) => {
+      const d = y - sec.offsetTop;
+      if (Math.abs(d) < innerHeight * 1.5) g.style.setProperty("--py", (d * 0.28).toFixed(1));
+    });
+  }
+  if (lenis) lenis.on("scroll", alScroll); else addEventListener("scroll", alScroll, { passive: true });
+  addEventListener("resize", alScroll);
+
+  /* Aparición con difuminado al entrar en pantalla */
+  const io = "IntersectionObserver" in window
+    ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visto"); io.unobserve(e.target); } }),
+        { rootMargin: "0px 0px -8% 0px", threshold: 0.08 })
+    : null;
+  const observar = (root = document) => $$(".rv:not(.visto)", root).forEach(el => io ? io.observe(el) : el.classList.add("visto"));
 
   /* ---------- Bolsa (persistida por navegador) ---------- */
   let bolsa = {};
   try { bolsa = JSON.parse(localStorage.getItem("kova-bolsa") || "{}"); } catch { bolsa = {}; }
   const guardar = () => { try { localStorage.setItem("kova-bolsa", JSON.stringify(bolsa)); } catch {} };
 
-  /* ---------- Tiras de aroma ---------- */
+  /* ---------- Aromas ---------- */
   const notas = $("[data-notas]");
   notas.innerHTML = Object.entries(F).map(([k, f], i) => {
     const n = P.filter(p => p.familia === k).length;
-    return `<li style="--i:${i}">
+    return `<li class="rv" style="--d:${i + 2}">
       <button class="nota-btn" type="button" data-familia="${k}" aria-pressed="false">
-        <img src="${f.img}" alt="" loading="eager">
-        <span class="nota-txt"><strong>${f.nombre}</strong><small>${f.describe}</small>
-        <em>${n} ${n === 1 ? "perfume" : "perfumes"}</em></span>
+        <span class="nota-foto"><img src="${f.img}" alt="" loading="eager"><span class="nota-ic">${ic(k)}</span></span>
+        <span class="pie-foto"><strong>${f.nombre}</strong><span>${f.describe} · ${n} ${n === 1 ? "perfume" : "perfumes"}</span></span>
       </button></li>`;
   }).join("");
   notas.addEventListener("click", e => {
     const b = e.target.closest("[data-familia]"); if (!b) return;
     estado.familia = estado.familia === b.dataset.familia ? "" : b.dataset.familia;
     render();
-    if (estado.familia) $("#catalogo").scrollIntoView({ block: "start" });
+    if (estado.familia) irA("#catalogo");
   });
 
   /* ---------- Filtros ---------- */
@@ -45,33 +90,38 @@
   });
 
   /* ---------- Marcas ---------- */
-  $("[data-marcas]").innerHTML = marcas.map(m =>
-    `<li><button type="button" data-marca="${m}">${m}<sup>${P.filter(p => p.marca === m).length}</sup></button></li>`).join("");
+  $("[data-marcas]").innerHTML = marcas.map((m, i) => {
+    const n = P.filter(p => p.marca === m).length;
+    return `<li class="rv" style="--d:${i % 3}"><button type="button" data-marca="${m}">${m}
+      <small>${n} ${n === 1 ? "perfume" : "perfumes"}${ic("arrow-right")}</small></button></li>`;
+  }).join("");
   $("[data-marcas]").addEventListener("click", e => {
     const b = e.target.closest("[data-marca]"); if (!b) return;
     Object.assign(estado, { marca: b.dataset.marca, familia: "", para: "todos" });
     $("[data-filtro-marca]").value = b.dataset.marca;
-    render(); $("#catalogo").scrollIntoView({ block: "start" });
+    render(); irA("#catalogo");
   });
 
   /* ---------- Catálogo ---------- */
-  function card(p) {
-    const f = F[p.familia];
-    const precio = p.agotado
+  function precioHTML(p) {
+    return p.agotado
       ? `<p class="precio"><s>${money(p.precio)}</s><span class="etiqueta-agotado">Agotado</span></p>`
       : `<p class="precio">${money(p.precio)}</p>`;
-    const accion = p.agotado
-      ? `<a class="btn-add avisar" href="${wa(`Hola Kova, ¿me avisan cuando vuelva ${p.marca} ${p.nombre}?`)}" target="_blank" rel="noopener">Avísame</a>`
-      : `<button class="btn-add" type="button" data-add="${p.id}">Agregar</button>`;
-    return `<li class="card${p.agotado ? " agotado" : ""}">
-      <button class="card-foto" type="button" data-ver="${p.id}" aria-label="Ver ${p.nombre}">
-        <img src="${img(p)}" alt="Frasco de ${p.marca} ${p.nombre} junto a ${p.nota.toLowerCase()}" loading="lazy"></button>
-      <div class="card-info">
-        <p class="card-marca">${p.marca} · ${p.para === "el" ? "para él" : "para ella"}</p>
-        <h3 class="card-nombre">${p.nombre}</h3>
-        <p class="card-nota">Huele a <b>${p.nota.toLowerCase()}</b> · ${f.nombre.toLowerCase()}</p>
-        <div class="card-pie">${precio}${accion}</div>
-      </div></li>`;
+  }
+  function accionHTML(p) {
+    return p.agotado
+      ? `<a class="btn-add avisar" href="${avisoWa(p)}" target="_blank" rel="noopener">${ic("bell")}Avísame</a>`
+      : `<button class="btn-add" type="button" data-add="${p.id}">${ic("plus")}<span>Agregar</span></button>`;
+  }
+  function card(p, i = 0) {
+    return `<li class="card rv${p.agotado ? " agotado" : ""}" style="--d:${i % 4}">
+      <button class="card-foto" type="button" data-ver="${p.id}" aria-label="Ver ${p.marca} ${p.nombre}">
+        <img src="${img(p)}" alt="Frasco de ${p.marca} ${p.nombre} junto a ${p.nota.toLowerCase()}" loading="lazy">
+        <span class="ver" aria-hidden="true">Ver perfume ${ic("arrow-right")}</span>
+      </button>
+      <div class="pie-foto"><strong>${p.nombre}</strong><span>${p.marca} · huele a ${p.nota.toLowerCase()}</span></div>
+      <div class="card-pie">${precioHTML(p)}${accionHTML(p)}</div>
+    </li>`;
   }
 
   function render() {
@@ -80,48 +130,142 @@
       (!estado.familia || p.familia === estado.familia) &&
       (!estado.marca || p.marca === estado.marca));
     if (estado.orden) lista = [...lista].sort((a, b) => estado.orden === "asc" ? a.precio - b.precio : b.precio - a.precio);
-    // Los agotados siempre al final
-    lista = [...lista.filter(p => !p.agotado), ...lista.filter(p => p.agotado)];
+    lista = [...lista.filter(p => !p.agotado), ...lista.filter(p => p.agotado)]; // agotados al final
+    listaActual = lista.length ? lista : P.slice();
 
     $("[data-grid]").innerHTML = lista.map(card).join("");
     $("[data-vacio]").hidden = lista.length > 0;
-    $("[data-resumen]").textContent = `${lista.length} ${lista.length === 1 ? "perfume" : "perfumes"}`;
+    const fam = estado.familia ? ` con aroma ${F[estado.familia].nombre.toLowerCase()}` : "";
+    $("[data-resumen]").textContent = `${lista.length} ${lista.length === 1 ? "perfume original" : "perfumes originales"}${fam}. Toca uno para verlo de cerca.`;
 
     $$("[data-para]").forEach(b => b.setAttribute("aria-checked", b.dataset.para === estado.para));
     $$(".nota-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.familia === estado.familia));
-    const lim = $("[data-limpiar]");
-    lim.hidden = !estado.familia;
+    $("[data-limpiar]").hidden = !estado.familia;
     if (estado.familia) $("[data-familia-activa]").textContent = F[estado.familia].nombre;
+    observar($("[data-grid]"));
   }
 
-  $("[data-grid]").addEventListener("click", e => {
+  /* Clics en tarjetas (catálogo y pantalla de perfume) */
+  document.addEventListener("click", e => {
     const add = e.target.closest("[data-add]");
     if (add) { agregar(add.dataset.add, add); return; }
     const ver = e.target.closest("[data-ver]");
-    if (ver) abrirDetalle(ver.dataset.ver);
+    if (ver) abrirPerfume(ver.dataset.ver);
   });
 
-  /* ---------- Detalle ---------- */
-  const det = $("[data-detalle]");
-  function abrirDetalle(id) {
-    const p = porId(id);
-    $("[data-det-img]").src = img(p);
-    $("[data-det-img]").alt = `Frasco de ${p.marca} ${p.nombre}`;
-    $("[data-det-marca]").textContent = `${p.marca} · ${p.para === "el" ? "para él" : "para ella"}`;
-    $("[data-det-nombre]").textContent = p.nombre;
-    $("[data-det-nota]").innerHTML = `Nota que manda: <b>${p.nota}</b> · familia ${F[p.familia].nombre.toLowerCase()}`;
-    $("[data-det-texto]").textContent = p.texto;
-    $("[data-det-precio]").innerHTML = p.agotado ? `<s>${money(p.precio)}</s><span class="etiqueta-agotado">Agotado</span>` : money(p.precio);
-    const b = $("[data-det-accion]");
-    b.textContent = p.agotado ? "Avísame cuando vuelva" : "Agregar a la bolsa";
-    b.onclick = () => {
-      if (p.agotado) window.open(wa(`Hola Kova, ¿me avisan cuando vuelva ${p.marca} ${p.nombre}?`), "_blank", "noopener");
-      else { agregar(p.id); det.close(); }
-    };
-    det.showModal();
+  /* ---------- Pantalla de perfume (#perfume/<id>) ---------- */
+  const pf = $("[data-perfume]"), pfCont = $("[data-pf-contenido]");
+  let pfActual = null, pfFocoPrevio = null, pfEmpujado = false;
+
+  function similares(p) {
+    const misma = P.filter(o => o.id !== p.id && o.familia === p.familia && !o.agotado);
+    const resto = P.filter(o => o.id !== p.id && o.familia !== p.familia && o.para === p.para && !o.agotado);
+    return [...misma, ...resto].slice(0, 3);
   }
-  $("[data-cerrar]").addEventListener("click", () => det.close());
-  det.addEventListener("click", e => { if (e.target === det) det.close(); });
+
+  function pintarPerfume(p) {
+    const f = F[p.familia];
+    const sim = similares(p);
+    const titSim = sim.some(o => o.familia === p.familia) ? `También en ${f.nombre.toLowerCase()}` : "Te puede gustar";
+    pfCont.innerHTML = `
+      <section class="pf-pantalla">
+        <div class="cabeza">
+          <div>
+            <p class="pf-marca entra">${p.marca} · ${para(p)}</p>
+            <h2 id="pf-nombre" class="titulo entra" style="--d:1">${p.nombre}</h2>
+          </div>
+          <p class="linea entra" style="--d:2">${p.texto}</p>
+        </div>
+        <div class="pf-fila">
+          <figure class="entra" style="--d:3">
+            <div class="pf-tile frasco"><img src="${img(p)}" alt="Frasco de ${p.marca} ${p.nombre}"></div>
+            <figcaption class="pie-foto"><strong>El frasco</strong><span>${p.marca}, ${para(p)}</span></figcaption>
+          </figure>
+          <figure class="entra" style="--d:4">
+            <div class="pf-tile"><img src="${f.img}" alt="${f.nombre}: ${f.describe.toLowerCase()}"></div>
+            <figcaption class="pie-foto"><strong>${f.nombre}</strong><span>Nota que manda: ${p.nota.toLowerCase()}</span></figcaption>
+          </figure>
+          <figure class="entra" style="--d:5">
+            <div class="pf-tile ficha">
+              <div class="glow" aria-hidden="true"></div>
+              <span class="ficha-ic">${ic(p.familia)}</span>
+              <p class="ficha-txt">Huele a ${p.nota.toLowerCase()}, dentro de la familia de los ${f.nombre.toLowerCase()}: ${f.describe.toLowerCase()}.</p>
+              <ul class="ficha-datos">
+                <li><span>Marca</span><span>${p.marca}</span></li>
+                <li><span>Para</span><span>${p.para === "el" ? "Él" : "Ella"}</span></li>
+                <li><span>Familia</span><span>${f.nombre}</span></li>
+              </ul>
+              <div class="ficha-compra">${precioHTML(p)}${p.agotado
+                ? `<a class="btn-add avisar" href="${avisoWa(p)}" target="_blank" rel="noopener">${ic("bell")}Avísame cuando vuelva</a>`
+                : `<button class="btn" type="button" data-add="${p.id}">${ic("bag")}<span>Agregar a la bolsa</span></button>`}</div>
+            </div>
+            <figcaption class="pie-foto"><strong>${p.agotado ? "Agotado" : "Disponible"}</strong><span>Efectivo o transferencia · envío a todo el país</span></figcaption>
+          </figure>
+        </div>
+      </section>
+      ${sim.length ? `<section class="pf-pantalla pf-similares">
+        <div class="cabeza">
+          <h2 class="titulo entra" style="--d:6">${titSim}</h2>
+          <p class="linea entra" style="--d:7">Si te gustó este, estos van por el mismo camino.</p>
+        </div>
+        <ul class="pf-fila grid-sim">${sim.map((o, i) => card(o, i).replace('class="card rv', `style="--d:${8 + i}" class="card entra`)).join("")}</ul>
+      </section>` : ""}`;
+    const i = listaActual.findIndex(o => o.id === p.id);
+    $("[data-pf-pos]").textContent = i >= 0 ? `${i + 1} / ${listaActual.length}` : "";
+    document.title = `${p.nombre} · ${p.marca} · Kova Perfumería`;
+  }
+
+  function abrirPerfume(id, { desdeHash = false } = {}) {
+    const p = porId(id); if (!p) return;
+    const yaAbierta = !pf.hidden;
+    if (!listaActual.some(o => o.id === id)) listaActual = P.slice();
+    pfActual = p;
+    if (!yaAbierta) {
+      pfFocoPrevio = document.activeElement;
+      pf.hidden = false; pausarScroll();
+    } else {
+      pf.classList.remove("abierta");
+    }
+    pintarPerfume(p);
+    pf.scrollTop = 0;
+    requestAnimationFrame(() => requestAnimationFrame(() => pf.classList.add("abierta")));
+    if (!yaAbierta) $("[data-pf-cerrar]").focus({ preventScroll: true });
+
+    const h = `#perfume/${p.id}`;
+    if (!desdeHash && location.hash !== h) {
+      if (yaAbierta) history.replaceState(null, "", h);
+      else { history.pushState(null, "", h); pfEmpujado = true; }
+    }
+  }
+
+  function cerrarPerfume({ desdeHash = false } = {}) {
+    if (pf.hidden) return;
+    pf.classList.remove("abierta");
+    document.title = "Kova Perfumería · Perfumes originales en Nicaragua";
+    if (!desdeHash) {
+      if (pfEmpujado) { pfEmpujado = false; history.back(); return; } // hashchange volverá a llamar
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+    pfEmpujado = false;
+    setTimeout(() => { pf.hidden = true; pfCont.innerHTML = ""; reanudarScroll(); pfFocoPrevio?.focus?.({ preventScroll: true }); }, sinMovimiento ? 0 : 400);
+  }
+
+  function moverPerfume(paso) {
+    if (!pfActual) return;
+    const i = listaActual.findIndex(o => o.id === pfActual.id);
+    const sig = listaActual[(i + paso + listaActual.length) % listaActual.length];
+    abrirPerfume(sig.id);
+  }
+  $("[data-pf-prev]").addEventListener("click", () => moverPerfume(-1));
+  $("[data-pf-next]").addEventListener("click", () => moverPerfume(1));
+  $("[data-pf-cerrar]").addEventListener("click", () => cerrarPerfume());
+
+  function leerHash() {
+    const m = location.hash.match(/^#perfume\/([\w-]+)$/);
+    if (m) abrirPerfume(m[1], { desdeHash: true });
+    else cerrarPerfume({ desdeHash: true });
+  }
+  addEventListener("hashchange", leerHash);
 
   /* ---------- Bolsa ---------- */
   const panel = $("[data-bolsa]"), velo = $("[data-velo]");
@@ -129,23 +273,39 @@
   function abrirBolsa() {
     ultimoFoco = document.activeElement;
     panel.removeAttribute("inert"); panel.setAttribute("aria-hidden", "false");
-    velo.hidden = false; requestAnimationFrame(() => panel.classList.add("abierta"));
-    $("[data-cerrar-bolsa]", panel).focus();
+    velo.hidden = false; pausarScroll();
+    requestAnimationFrame(() => panel.classList.add("abierta"));
+    $("[data-cerrar-bolsa]", panel).focus({ preventScroll: true });
   }
   function cerrarBolsa() {
     panel.classList.remove("abierta"); panel.setAttribute("inert", ""); panel.setAttribute("aria-hidden", "true");
-    velo.hidden = true; ultimoFoco?.focus();
+    velo.hidden = true;
+    if (pf.hidden) reanudarScroll();
+    ultimoFoco?.focus?.({ preventScroll: true });
   }
   $$("[data-abrir-bolsa]").forEach(b => b.addEventListener("click", abrirBolsa));
   $$("[data-cerrar-bolsa]").forEach(b => b.addEventListener("click", cerrarBolsa));
   velo.addEventListener("click", cerrarBolsa);
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && panel.classList.contains("abierta")) cerrarBolsa(); });
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      if (panel.classList.contains("abierta")) cerrarBolsa();
+      else if (!pf.hidden) cerrarPerfume();
+    } else if (!pf.hidden && !panel.classList.contains("abierta")) {
+      if (e.key === "ArrowRight") moverPerfume(1);
+      if (e.key === "ArrowLeft") moverPerfume(-1);
+    }
+  });
 
   function agregar(id, boton) {
     bolsa[id] = (bolsa[id] || 0) + 1; guardar(); pintarBolsa(true);
     const p = porId(id); toast(`${p.nombre} está en tu bolsa`);
-    if (boton) { boton.textContent = "Agregado ✓"; boton.classList.add("ok");
-      setTimeout(() => { boton.textContent = "Agregar"; boton.classList.remove("ok"); }, 1400); }
+    if (boton && !boton.dataset.ok) {
+      const antes = boton.innerHTML;
+      boton.dataset.ok = "1"; boton.classList.add("ok");
+      boton.innerHTML = `${ic("check")}<span>Agregado</span>`;
+      setTimeout(() => { boton.innerHTML = antes; boton.classList.remove("ok"); delete boton.dataset.ok; }, 1400);
+    }
   }
 
   function pintarBolsa(pop) {
@@ -157,9 +317,9 @@
     $("[data-bolsa-items]").innerHTML = ids.map(id => { const p = porId(id); return `
       <li class="item"><img src="${img(p)}" alt="">
         <div><p class="n">${p.nombre}</p><p class="m">${p.marca}</p>
-          <div class="qty"><button type="button" data-menos="${id}" aria-label="Quitar uno de ${p.nombre}">−</button>
+          <div class="qty"><button type="button" data-menos="${id}" aria-label="Quitar uno de ${p.nombre}">${ic("minus")}</button>
           <span aria-label="Cantidad">${bolsa[id]}</span>
-          <button type="button" data-mas="${id}" aria-label="Agregar uno de ${p.nombre}">+</button></div></div>
+          <button type="button" data-mas="${id}" aria-label="Agregar uno de ${p.nombre}">${ic("plus")}</button></div></div>
         <p class="precio">${money(p.precio * bolsa[id])}</p></li>`; }).join("");
     $("[data-total]").textContent = money(total);
     $("[data-bolsa-vacia]").hidden = cant > 0;
@@ -177,17 +337,22 @@
     e.preventDefault();
     const d = new FormData(e.target);
     const ids = Object.keys(bolsa).filter(id => porId(id));
-    const lineas = ids.map(id => { const p = porId(id); return `• ${bolsa[id]} × ${p.marca} ${p.nombre} — ${money(p.precio * bolsa[id])}`; });
+    const lineas = ids.map(id => { const p = porId(id); return `- ${bolsa[id]} x ${p.marca} ${p.nombre}: ${money(p.precio * bolsa[id])}`; });
     const total = ids.reduce((s, id) => s + bolsa[id] * porId(id).precio, 0);
     const msg = `Hola Kova, quiero hacer este pedido:\n\n${lineas.join("\n")}\n\nTotal: ${money(total)}\nNombre: ${d.get("nombre")}\nCiudad: ${d.get("ciudad")}\nPago: ${d.get("pago")}`;
     window.open(wa(msg), "_blank", "noopener");
   });
 
-  $("[data-wa-general]").href = wa("Hola Kova, quiero información sobre sus perfumes.");
-  $("[data-wa-general]").target = "_blank";
+  const waGeneral = $("[data-wa-general]");
+  waGeneral.href = wa("Hola Kova, quiero información sobre sus perfumes.");
+  waGeneral.target = "_blank"; waGeneral.rel = "noopener";
 
   let tt;
-  function toast(t) { const el = $("[data-toast]"); el.textContent = t; el.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("on"), 2000); }
+  function toast(t) {
+    const el = $("[data-toast]"); el.innerHTML = `${ic("check")}<span></span>`; el.lastChild.textContent = t;
+    el.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("on"), 2000);
+  }
 
-  render(); pintarBolsa();
+  render(); pintarBolsa(); observar(); alScroll();
+  if (location.hash.startsWith("#perfume/")) leerHash();
 })();

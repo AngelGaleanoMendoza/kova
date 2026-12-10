@@ -12,3 +12,6 @@ node_modules/
 dist/
 .env
 .env.*
+
+# Configuración local de Claude Code
+.claude/

@@ -4,52 +4,90 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kova Perfumería · Perfumes originales en Nicaragua</title>
-  <meta name="claude:search" content="Tienda web de una perfumería con catálogo de perfumes para hombre y mujer. Se elige el perfume tocando una familia de aroma, se agrega a una bolsa y el pedido se envía por WhatsApp. Estética negra y amarilla con fotos de frascos junto a su ingrediente principal.">
   <meta name="description" content="Perfumes originales para él y para ella. Elige por cómo huele, pide por WhatsApp y paga en efectivo o transferencia. Envíos a todo el país.">
-  <meta name="theme-color" content="#1E1E1E">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5/500-italic.css">
+  <meta name="theme-color" content="#141414">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bodoni+Moda:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <!-- Iconos (trazo tipo Lucide). Se usan con <svg class="i"><use href="#i-nombre"/></svg> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+      <symbol id="i-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-message" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+      <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+      <!-- Familias de aroma -->
+      <symbol id="i-citricos" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M12 6.5v11M6.5 12h11M8.1 8.1l7.8 7.8M15.9 8.1l-7.8 7.8"/></symbol>
+      <symbol id="i-aromaticos" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+      <symbol id="i-dulces" viewBox="0 0 24 24"><path d="M12 3c1.5 3 4 4.5 4 8a4 4 0 0 1-8 0c0-3.5 2.5-5 4-8Z"/><path d="M12 15v6"/><path d="M9 21h6"/></symbol>
+      <symbol id="i-frutales" viewBox="0 0 24 24"><circle cx="7.5" cy="16.5" r="4.5"/><circle cx="16.5" cy="16.5" r="4.5"/><path d="M7.5 12c1.5-3.5 3-6.5 5-9 1.5 3 3 6 4 9"/><path d="M12.5 3c2.5-.5 5 .5 6.5 2.5-2.5.5-5-.5-6.5-2.5Z"/></symbol>
+      <symbol id="i-florales" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><path d="M12 9.4C10 7 10.4 3 12 3s2 4-0 6.4ZM12 14.6c2 2.4 1.6 6.4 0 6.4s-2-4 0-6.4ZM9.4 12C7 14 3 13.6 3 12s4-2 6.4 0ZM14.6 12c2.4-2 6.4-1.6 6.4 0s-4 2-6.4 0Z"/></symbol>
+      <symbol id="i-especiados" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+    </defs>
+  </svg>
+
   <a class="skip" href="#catalogo">Ir al catálogo</a>
+  <div class="progreso" aria-hidden="true"><span data-progreso></span></div>
 
-  <div class="promesas" role="list">
-    <span role="listitem">Envíos a todo el país</span>
-    <span role="listitem">Pagas en efectivo o transferencia</span>
-    <span role="listitem">Solo productos originales</span>
-  </div>
-
-  <header class="top">
-    <a class="marca" href="#" aria-label="Kova Perfumería, inicio">
-      <img src="assets/kova-logo.png" alt="" width="132" height="40">
+  <header class="top" data-top>
+    <a class="marca" href="#inicio" data-ir aria-label="Kova Perfumería, inicio">
+      <img src="assets/kova-logo.png" alt="" width="104" height="31">
       <span>Perfumería</span>
     </a>
     <nav class="nav" aria-label="Principal">
-      <a href="#catalogo">Catálogo</a>
-      <a href="#marcas">Marcas</a>
-      <a href="#como-comprar">Cómo comprar</a>
+      <a href="#catalogo" data-ir>Catálogo</a>
+      <a href="#marcas" data-ir>Marcas</a>
+      <a href="#como-comprar" data-ir>Cómo comprar</a>
     </nav>
     <button class="bolsa-btn" type="button" data-abrir-bolsa aria-label="Abrir bolsa">
-      Bolsa <span class="bolsa-count" data-bolsa-count>0</span>
+      <svg class="i"><use href="#i-bag"/></svg>
+      <span class="bolsa-txt">Bolsa</span>
+      <span class="bolsa-count" data-bolsa-count>0</span>
     </button>
   </header>
 
   <main>
-    <section class="hero" aria-labelledby="hero-t">
-      <div class="hero-copy">
-        <h1 id="hero-t">Elige tu perfume por cómo huele.</h1>
-        <p>No necesitas saber de marcas. Toca el aroma que te gusta y te mostramos los perfumes que lo llevan.</p>
+    <!-- Pantalla 1: aromas (mismo esquema de la galería: título, línea corta, imágenes con pie) -->
+    <section class="pantalla oscura hero" id="inicio" aria-labelledby="hero-t">
+      <div class="glow g1" aria-hidden="true"></div>
+      <div class="glow g2" aria-hidden="true"></div>
+      <div class="glow g3" aria-hidden="true"></div>
+
+      <div class="cabeza">
+        <h1 id="hero-t" class="titulo rv">Elige por cómo huele.</h1>
+        <p class="linea rv" style="--d:1">No necesitas saber de marcas. Toca un aroma y te mostramos los perfumes que lo llevan.</p>
       </div>
       <ul class="notas" data-notas aria-label="Familias de aroma"></ul>
+
+      <ul class="promesas rv" style="--d:4">
+        <li><svg class="i"><use href="#i-truck"/></svg>Envíos a todo el país</li>
+        <li><svg class="i"><use href="#i-banknote"/></svg>Efectivo o transferencia</li>
+        <li><svg class="i"><use href="#i-shield"/></svg>Solo productos originales</li>
+      </ul>
+      <a class="bajar" href="#catalogo" data-ir aria-label="Ver catálogo"><svg class="i"><use href="#i-arrow-down"/></svg></a>
     </section>
 
-    <section class="catalogo" id="catalogo" aria-labelledby="cat-t">
-      <div class="cat-head">
-        <h2 id="cat-t">Catálogo</h2>
-        <p class="cat-resumen" data-resumen aria-live="polite"></p>
+    <!-- Pantalla 2: catálogo -->
+    <section class="pantalla clara catalogo" id="catalogo" aria-labelledby="cat-t">
+      <div class="glow g4" aria-hidden="true"></div>
+      <div class="cabeza">
+        <h2 id="cat-t" class="titulo rv">Catálogo</h2>
+        <p class="linea rv" style="--d:1" data-resumen aria-live="polite"></p>
       </div>
 
       <div class="filtros" role="group" aria-label="Filtrar catálogo">
@@ -70,7 +108,9 @@
             <option value="desc">Precio: mayor a menor</option>
           </select>
         </label>
-        <button type="button" class="limpiar" data-limpiar hidden>Quitar aroma: <span data-familia-activa></span> ✕</button>
+        <button type="button" class="chip" data-limpiar hidden>
+          <span data-familia-activa></span><svg class="i"><use href="#i-x"/></svg>
+        </button>
       </div>
 
       <ul class="grid" data-grid></ul>
@@ -80,50 +120,58 @@
       </div>
     </section>
 
-    <section class="marcas" id="marcas" aria-labelledby="marcas-t">
-      <h2 id="marcas-t">Marcas que trabajamos</h2>
+    <!-- Pantalla 3: marcas -->
+    <section class="pantalla clara marcas" id="marcas" aria-labelledby="marcas-t">
+      <div class="cabeza">
+        <h2 id="marcas-t" class="titulo rv">Marcas</h2>
+        <p class="linea rv" style="--d:1">Toca una para ver solo sus perfumes.</p>
+      </div>
       <ul class="marcas-lista" data-marcas></ul>
     </section>
 
-    <section class="como" id="como-comprar" aria-labelledby="como-t">
-      <h2 id="como-t">Cómo comprar</h2>
+    <!-- Pantalla 4: cómo comprar -->
+    <section class="pantalla oscura como" id="como-comprar" aria-labelledby="como-t">
+      <div class="glow g5" aria-hidden="true"></div>
+      <div class="cabeza">
+        <h2 id="como-t" class="titulo rv">Cómo comprar</h2>
+        <p class="linea rv" style="--d:1">Tres pasos, sin crear cuenta.</p>
+      </div>
       <ol class="pasos">
-        <li><h3>Arma tu bolsa</h3><p>Agrega los perfumes que quieras desde el catálogo.</p></li>
-        <li><h3>Envía el pedido por WhatsApp</h3><p>El mensaje se escribe solo, con tus perfumes y el total. Te confirmamos disponibilidad.</p></li>
-        <li><h3>Paga y recibe</h3><p>Pagas en efectivo o por transferencia y te lo enviamos a cualquier parte del país.</p></li>
+        <li class="rv" style="--d:2"><span class="paso-ic"><svg class="i"><use href="#i-bag"/></svg></span><h3>Arma tu bolsa</h3><p>Agrega los perfumes que quieras desde el catálogo.</p></li>
+        <li class="rv" style="--d:3"><span class="paso-ic"><svg class="i"><use href="#i-message"/></svg></span><h3>Envía el pedido</h3><p>El mensaje de WhatsApp se escribe solo, con tus perfumes y el total. Te confirmamos disponibilidad.</p></li>
+        <li class="rv" style="--d:4"><span class="paso-ic"><svg class="i"><use href="#i-truck"/></svg></span><h3>Paga y recibe</h3><p>Efectivo o transferencia. Te lo enviamos a cualquier parte del país.</p></li>
       </ol>
     </section>
   </main>
 
   <footer class="pie">
-    <img src="assets/kova-logo.png" alt="Kova" width="110" height="33">
+    <img src="assets/kova-logo.png" alt="Kova" width="96" height="29">
     <p>Perfumes originales. Pedidos por WhatsApp, envíos a todo Nicaragua.</p>
-    <a class="btn-sec claro" data-wa-general href="#">Escríbenos por WhatsApp</a>
+    <a class="btn-sec claro" data-wa-general href="#"><svg class="i"><use href="#i-message"/></svg>Escríbenos por WhatsApp</a>
   </footer>
 
-  <!-- Detalle de producto -->
-  <dialog class="detalle" data-detalle aria-labelledby="det-nombre">
-    <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">✕</button>
-    <div class="det-img"><img data-det-img alt=""></div>
-    <div class="det-info">
-      <p class="det-marca" data-det-marca></p>
-      <h2 id="det-nombre" data-det-nombre></h2>
-      <p class="det-nota" data-det-nota></p>
-      <p class="det-texto" data-det-texto></p>
-      <p class="precio" data-det-precio></p>
-      <button class="btn" type="button" data-det-accion></button>
+  <!-- Pantalla de perfume: misma composición que la galería (título, línea, tres imágenes con pie) -->
+  <div class="perfume" data-perfume role="dialog" aria-modal="true" aria-labelledby="pf-nombre" hidden data-lenis-prevent>
+    <div class="glow g6" aria-hidden="true"></div>
+    <div class="pf-barra">
+      <button class="redondo" type="button" data-pf-prev aria-label="Perfume anterior"><svg class="i"><use href="#i-chevron-left"/></svg></button>
+      <span class="pf-pos" data-pf-pos></span>
+      <button class="redondo" type="button" data-pf-next aria-label="Perfume siguiente"><svg class="i"><use href="#i-chevron-right"/></svg></button>
+      <button class="redondo cerrar" type="button" data-pf-cerrar aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button>
     </div>
-  </dialog>
+    <div class="pf-contenido" data-pf-contenido></div>
+  </div>
 
   <!-- Bolsa -->
   <div class="velo" data-velo hidden></div>
-  <aside class="bolsa" data-bolsa aria-labelledby="bolsa-t" aria-hidden="true" inert>
+  <aside class="bolsa" data-bolsa aria-labelledby="bolsa-t" aria-hidden="true" inert data-lenis-prevent>
     <div class="bolsa-head">
       <h2 id="bolsa-t">Tu bolsa</h2>
-      <button class="cerrar" type="button" data-cerrar-bolsa aria-label="Cerrar bolsa">✕</button>
+      <button class="redondo" type="button" data-cerrar-bolsa aria-label="Cerrar bolsa"><svg class="i"><use href="#i-x"/></svg></button>
     </div>
     <ul class="bolsa-items" data-bolsa-items></ul>
     <div class="bolsa-vacia" data-bolsa-vacia>
+      <svg class="i grande"><use href="#i-bag"/></svg>
       <p>Tu bolsa está vacía.</p>
       <button type="button" class="btn-sec" data-cerrar-bolsa>Ver el catálogo</button>
     </div>
@@ -136,13 +184,14 @@
         <label class="radio"><input type="radio" name="pago" value="Transferencia"> Transferencia</label>
       </fieldset>
       <div class="total"><span>Total</span><span class="precio" data-total></span></div>
-      <button class="btn" type="submit">Enviar pedido por WhatsApp</button>
+      <button class="btn" type="submit"><svg class="i"><use href="#i-message"/></svg>Enviar pedido por WhatsApp</button>
       <p class="fino">Se abre WhatsApp con tu pedido listo para enviar. El envío se cotiza según tu ciudad.</p>
     </form>
   </aside>
 
   <div class="toast" data-toast role="status" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script src="js/products.js"></script>
   <script src="js/app.js"></script>
 </body>

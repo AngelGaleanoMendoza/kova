@@ -5,6 +5,13 @@ Tienda de perfumes en HTML, CSS y JavaScript sin dependencias ni build. Se abre 
 ## La idea
 Se compra por **aroma**, no por marca: el hero son seis tiras de familias olfativas (cítricos, aromáticos, dulces, frutales, florales, especiados) con la misma estética de los catálogos impresos de Kova. Al tocar una, el catálogo se filtra. El pedido se arma en una bolsa y se envía por WhatsApp con el total, nombre, ciudad y forma de pago (efectivo o transferencia).
 
+## Diseño
+- Cada sección es una "pantalla" con la composición de galería: título grande a la izquierda, línea corta a la derecha e imágenes en fila con pie de foto.
+- Cada perfume tiene su propia pantalla (`#perfume/<id>`, se puede compartir el enlace): frasco, familia de aroma y ficha de compra, más tres perfumes parecidos. Se navega con las flechas del teclado.
+- Colores del logo (amarillo `#FFD854` y carbón) con difuminados amarillos que se mueven con el scroll.
+- Scroll suave con [Lenis](https://github.com/darkroomengineering/lenis) y apariciones con desenfoque. Todo se desactiva si el sistema pide reducir movimiento.
+- Iconos SVG de trazo (estilo Lucide) definidos al inicio de `index.html`; no se usan emojis.
+
 ## Estructura
 - `index.html` — página
 - `css/styles.css` — estilos y tokens de marca (amarillo `#FFD854`, carbón `#1E1E1E`)
