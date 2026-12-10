@@ -3,7 +3,7 @@
 Tienda de perfumes en HTML, CSS y JavaScript sin dependencias ni build. Se abre `index.html` y funciona.
 
 ## La idea
-Se compra por **aroma**, no por marca: el hero son seis tiras de familias olfativas (cítricos, aromáticos, dulces, frutales, florales, especiados) con la misma estética de los catálogos impresos de Kova. Al tocar una, el catálogo se filtra. El pedido se arma en una bolsa y se envía por WhatsApp con el total, nombre, ciudad y forma de pago (efectivo o transferencia).
+Se compra por **aroma**, no por marca: el hero son seis tiras de familias olfativas (cítricos, aromáticos, dulces, frutales, florales, especiados) con la misma estética de los catálogos impresos de Kova. Al tocar una, el catálogo se filtra. El pedido se arma en un carrito de compras y se envía por WhatsApp con el total, nombre, ciudad y forma de pago (efectivo o transferencia).
 
 ## Diseño
 - Cada sección es una "pantalla" con la composición de galería: título grande a la izquierda, línea corta a la derecha e imágenes en fila con pie de foto.
@@ -16,7 +16,7 @@ Se compra por **aroma**, no por marca: el hero son seis tiras de familias olfati
 - `index.html` — página
 - `css/styles.css` — estilos y tokens de marca (amarillo `#FFD854`, carbón `#1E1E1E`)
 - `js/products.js` — **catálogo y configuración** (aquí se editan precios, agotados y el WhatsApp)
-- `js/app.js` — filtros, detalle, bolsa y mensaje de WhatsApp
+- `js/app.js` — filtros, detalle, carrito y mensaje de WhatsApp
 - `assets/products/` — fotos de producto recortadas de los catálogos (nombre = `id` del producto)
 - `assets/notes/` — fotos de las familias de aroma
 - `assets/kova-logo.png` — wordmark KOVA con fondo transparente

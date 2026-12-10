@@ -167,7 +167,7 @@
         $("[data-hero-para]").textContent = para;
         $("[data-hero-precio]").textContent = money(d.precio);
         const add = $("[data-hero-add]");
-        add.disabled = !!d.agotado; add.textContent = d.agotado ? "Agotado" : "Agregar a la bolsa";
+        add.disabled = !!d.agotado; add.textContent = d.agotado ? "Agotado" : "Agregar al carrito";
         $("[data-hero-img]").src = img(d);
         $("[data-hero-img]").alt = `Frasco de ${d.marca} ${d.nombre}`;
         $("[data-hero-foto]").setAttribute("aria-label", `Ver ${d.marca} ${d.nombre}`);
@@ -236,7 +236,7 @@
         <button class="nov-foto" type="button" data-ver="${p.id}" aria-label="Ver ${p.marca} ${p.nombre}">
           <img src="${img(p)}" alt="Frasco de ${p.marca} ${p.nombre}" loading="lazy">
         </button>
-        ${p.agotado ? "" : `<button class="nov-add" type="button" data-add="${p.id}" aria-label="Agregar ${p.nombre} a la bolsa">${ic("plus")}</button>`}
+        ${p.agotado ? "" : `<button class="nov-add" type="button" data-add="${p.id}" aria-label="Agregar ${p.nombre} al carrito">${ic("plus")}</button>`}
         <div class="nov-info">
           <strong>${p.nombre}</strong>
           <span>${p.marca} · ${p.para === "el" ? "para él" : "para ella"}</span>
@@ -364,7 +364,7 @@
               </ul>
               <div class="ficha-compra">${precioHTML(p)}${p.agotado
                 ? `<a class="btn-add avisar" href="${avisoWa(p)}" target="_blank" rel="noopener">${ic("bell")}Avísame cuando vuelva</a>`
-                : `<button class="btn" type="button" data-add="${p.id}">${ic("bag")}<span>Agregar a la bolsa</span></button>`}</div>
+                : `<button class="btn" type="button" data-add="${p.id}">${ic("bag")}<span>Agregar al carrito</span></button>`}</div>
             </div>
             <figcaption class="pie-foto"><strong>${p.agotado ? "Agotado" : "Disponible"}</strong><span>Efectivo o transferencia · envío a todo el país</span></figcaption>
           </figure>
@@ -466,7 +466,7 @@
 
   function agregar(id, boton) {
     bolsa[id] = (bolsa[id] || 0) + 1; guardar(); pintarBolsa(true);
-    const p = porId(id); toast(`${p.nombre} está en tu bolsa`);
+    const p = porId(id); toast(`${p.nombre} está en tu carrito`);
     if (boton && !boton.dataset.ok) {
       const antes = boton.innerHTML;
       boton.dataset.ok = "1"; boton.classList.add("ok");

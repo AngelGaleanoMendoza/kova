@@ -4,18 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Kova Perfumería · Perfumes originales en Nicaragua</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/favicon-512.png">
+  <link rel="apple-touch-icon" href="assets/favicon-180.png">
+  <meta name="theme-color" content="#121212">
   <meta name="description" content="Perfumes originales para él y para ella. Elige por cómo huele, pide por WhatsApp y paga en efectivo o transferencia. Envíos a todo el país.">
   <meta name="theme-color" content="#141414">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bodoni+Moda:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=13">
+  <link rel="stylesheet" href="css/styles.css?v=14">
 </head>
 <body>
   <!-- Iconos (trazo tipo Lucide). Se usan con <svg class="i"><use href="#i-nombre"/></svg> -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-      <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+      <symbol id="i-bag" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
@@ -67,9 +71,9 @@
         <button type="button" data-moneda="USD" aria-pressed="true">USD</button>
         <button type="button" data-moneda="NIO" aria-pressed="false">C$</button>
       </div>
-      <button class="bolsa-btn" type="button" data-abrir-bolsa aria-label="Abrir bolsa">
+      <button class="bolsa-btn" type="button" data-abrir-bolsa aria-label="Abrir carrito de compras">
         <svg class="i"><use href="#i-bag"/></svg>
-        <span class="bolsa-txt">Bolsa</span>
+        <span class="bolsa-txt">Carrito</span>
         <span class="bolsa-count" data-bolsa-count>0</span>
       </button>
     </div>
@@ -111,7 +115,7 @@
           </dl>
           <div class="hero-compra">
             <p class="hero-precio" data-hero-precio></p>
-            <button class="btn-linea claro" type="button" data-hero-add>Agregar a la bolsa</button>
+            <button class="btn-linea claro" type="button" data-hero-add>Agregar al carrito</button>
           </div>
           <ol class="hero-lista" data-hero-lista></ol>
         </aside>
@@ -230,7 +234,7 @@
         <p class="linea rv" style="--d:1">Tres pasos, sin crear cuenta.</p>
       </div>
       <ol class="pasos">
-        <li class="rv" style="--d:2"><span class="paso-ic"><svg class="i"><use href="#i-bag"/></svg></span><h3>Arma tu bolsa</h3><p>Agrega los perfumes que quieras desde el catálogo.</p></li>
+        <li class="rv" style="--d:2"><span class="paso-ic"><svg class="i"><use href="#i-bag"/></svg></span><h3>Arma tu carrito</h3><p>Agrega los perfumes que quieras desde el catálogo.</p></li>
         <li class="rv" style="--d:3"><span class="paso-ic"><svg class="i"><use href="#i-message"/></svg></span><h3>Envía el pedido</h3><p>El mensaje de WhatsApp se escribe solo, con tus perfumes y el total. Te confirmamos disponibilidad.</p></li>
         <li class="rv" style="--d:4"><span class="paso-ic"><svg class="i"><use href="#i-truck"/></svg></span><h3>Paga y recibe</h3><p>Efectivo o transferencia. Te lo enviamos a cualquier parte del país.</p></li>
       </ol>
@@ -259,13 +263,13 @@
   <div class="velo" data-velo hidden></div>
   <aside class="bolsa" data-bolsa aria-labelledby="bolsa-t" aria-hidden="true" inert data-lenis-prevent>
     <div class="bolsa-head">
-      <h2 id="bolsa-t">Tu bolsa</h2>
-      <button class="redondo" type="button" data-cerrar-bolsa aria-label="Cerrar bolsa"><svg class="i"><use href="#i-x"/></svg></button>
+      <h2 id="bolsa-t">Tu carrito de compras</h2>
+      <button class="redondo" type="button" data-cerrar-bolsa aria-label="Cerrar carrito"><svg class="i"><use href="#i-x"/></svg></button>
     </div>
     <ul class="bolsa-items" data-bolsa-items></ul>
     <div class="bolsa-vacia" data-bolsa-vacia>
       <svg class="i grande"><use href="#i-bag"/></svg>
-      <p>Tu bolsa está vacía.</p>
+      <p>Tu carrito está vacío.</p>
       <button type="button" class="btn-sec" data-cerrar-bolsa>Ver el catálogo</button>
     </div>
     <form class="bolsa-form" data-bolsa-form hidden>
@@ -286,7 +290,7 @@
   <div class="toast" data-toast role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="js/products.js?v=13"></script>
-  <script src="js/app.js?v=13"></script>
+  <script src="js/products.js?v=14"></script>
+  <script src="js/app.js?v=14"></script>
 </body>
 </html>
