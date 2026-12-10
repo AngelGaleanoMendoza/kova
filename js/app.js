@@ -453,6 +453,15 @@
   $$("[data-abrir-bolsa]").forEach(b => b.addEventListener("click", abrirBolsa));
   $$("[data-cerrar-bolsa]").forEach(b => b.addEventListener("click", cerrarBolsa));
   velo.addEventListener("click", cerrarBolsa);
+  // "Ver el catálogo" desde el carrito vacío: cierra todo y lleva al catálogo completo
+  $$("[data-ir-catalogo]").forEach(b => b.addEventListener("click", () => {
+    cerrarBolsa();
+    if (!pf.hidden) cerrarPerfume();
+    Object.assign(estado, { para: "todos", familia: "", marca: "" });
+    $("[data-filtro-marca]").value = "";
+    render();
+    setTimeout(() => irA("#catalogo"), 80);
+  }));
 
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") {
