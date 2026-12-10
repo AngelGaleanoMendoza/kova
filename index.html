@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bodoni+Moda:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=11">
+  <link rel="stylesheet" href="css/styles.css?v=12">
 </head>
 <body>
   <!-- Iconos (trazo tipo Lucide). Se usan con <svg class="i"><use href="#i-nombre"/></svg> -->
@@ -46,57 +46,82 @@
   <div class="progreso" aria-hidden="true"><span data-progreso></span></div>
 
   <header class="top" data-top>
-    <a class="marca" href="#inicio" data-ir aria-label="Kova Perfumería, inicio">
-      <img src="assets/kova-logo.png" alt="" width="104" height="31">
-      <span>Perfumería</span>
-    </a>
-    <nav class="nav" aria-label="Principal">
-      <a href="#catalogo" data-ir>Catálogo</a>
-      <a href="#marcas" data-ir>Marcas</a>
-      <a href="#business" data-ir>Kova Business</a>
-      <a href="#como-comprar" data-ir>Cómo comprar</a>
-    </nav>
-    <div class="moneda" role="group" aria-label="Moneda de los precios">
-      <button type="button" data-moneda="USD" aria-pressed="true">USD</button>
-      <button type="button" data-moneda="NIO" aria-pressed="false">C$</button>
+    <div class="top-barra">
+      <span><svg class="i"><use href="#i-truck"/></svg>Envíos nacionales</span>
+      <span><svg class="i"><use href="#i-banknote"/></svg><b class="solo-ancho">Pagos: </b>efectivo y transferencia</span>
+      <span><svg class="i"><use href="#i-shield"/></svg>Productos originales</span>
     </div>
-    <button class="bolsa-btn" type="button" data-abrir-bolsa aria-label="Abrir bolsa">
-      <svg class="i"><use href="#i-bag"/></svg>
-      <span class="bolsa-txt">Bolsa</span>
-      <span class="bolsa-count" data-bolsa-count>0</span>
-    </button>
+    <div class="top-fila">
+      <a class="marca" href="#inicio" data-ir aria-label="Kova Perfumería, inicio">
+        <img src="assets/kova-logo.png" alt="" width="104" height="31">
+        <span>Perfumería</span>
+      </a>
+      <nav class="nav" aria-label="Principal">
+        <a href="#inicio" data-ir aria-current="page">Inicio</a>
+        <a href="#catalogo" data-ir>Catálogo</a>
+        <a href="#marcas" data-ir>Marcas</a>
+        <a href="#novedades" data-ir>Novedades</a>
+        <a href="#business" data-ir>Kova Business</a>
+      </nav>
+      <div class="moneda" role="group" aria-label="Moneda de los precios">
+        <button type="button" data-moneda="USD" aria-pressed="true">USD</button>
+        <button type="button" data-moneda="NIO" aria-pressed="false">C$</button>
+      </div>
+      <button class="bolsa-btn" type="button" data-abrir-bolsa aria-label="Abrir bolsa">
+        <svg class="i"><use href="#i-bag"/></svg>
+        <span class="bolsa-txt">Bolsa</span>
+        <span class="bolsa-count" data-bolsa-count>0</span>
+      </button>
+    </div>
   </header>
 
   <main>
-    <!-- Pantalla 1: selector de aromas con fondo difuminado y perfume destacado -->
-    <section class="pantalla oscura hero" id="inicio" aria-labelledby="hero-t">
+    <!-- Inicio: carrusel de perfumes destacados (uno por familia de aroma) -->
+    <section class="pantalla oscura hero" id="inicio" aria-roledescription="carrusel" aria-label="Perfumes destacados">
       <div class="hero-fondo" aria-hidden="true">
         <img class="capa on" data-fondo-a alt="">
         <img class="capa" data-fondo-b alt="">
       </div>
       <div class="glow g1" aria-hidden="true"></div>
 
-      <div class="hero-grid">
-        <div class="hero-copy" data-hero-copy aria-live="polite">
-          <p class="eyebrow rv"><span data-hero-eyebrow>Elige por cómo huele</span><span class="raya"></span></p>
-          <h1 id="hero-t" class="hero-titulo rv" style="--d:1" data-hero-titulo></h1>
+      <p class="hero-fantasma" aria-hidden="true" data-hero-fantasma></p>
+
+      <div class="hero-grid" aria-live="polite">
+        <div class="hero-copy">
+          <p class="eyebrow rv"><span data-hero-eyebrow>Destacado</span><span class="raya"></span></p>
+          <h1 class="hero-titulo rv" style="--d:1" data-hero-titulo></h1>
+          <p class="hero-pill rv" style="--d:2" data-hero-pill></p>
           <p class="hero-desc rv" style="--d:2" data-hero-desc></p>
+          <p class="hero-nota rv" style="--d:3" data-hero-nota></p>
           <div class="hero-acciones rv" style="--d:3">
-            <a class="btn" href="#catalogo" data-hero-ver><span data-hero-ver-txt>Ver perfumes</span><svg class="i"><use href="#i-arrow-right"/></svg></a>
-            <button class="btn-sec claro" type="button" data-hero-destacado>Ver destacado</button>
+            <button class="btn-linea" type="button" data-hero-destacado>Ver producto<svg class="i"><use href="#i-arrow-right"/></svg></button>
+            <a class="hero-mas" href="#catalogo" data-hero-ver><span data-hero-ver-txt>Ver familia</span><svg class="i"><use href="#i-arrow-right"/></svg></a>
           </div>
         </div>
+
         <button class="hero-destacado rv" style="--d:2" type="button" data-hero-foto aria-label="Ver perfume destacado">
           <img data-hero-img alt="">
-          <span class="hero-etiqueta">
-            <small>Destacado</small>
-            <strong data-hero-nombre></strong>
-            <span data-hero-precio></span>
-          </span>
         </button>
+
+        <aside class="hero-ficha rv" style="--d:3" aria-label="Detalle del perfume destacado">
+          <dl class="hero-datos">
+            <div><dt>Marca</dt><dd data-hero-marca></dd></div>
+            <div><dt>Nota</dt><dd data-hero-nota2></dd></div>
+            <div><dt>Para</dt><dd data-hero-para></dd></div>
+          </dl>
+          <div class="hero-compra">
+            <p class="hero-precio" data-hero-precio></p>
+            <button class="btn-linea claro" type="button" data-hero-add>Agregar a la bolsa</button>
+          </div>
+          <ol class="hero-lista" data-hero-lista></ol>
+        </aside>
       </div>
 
-      <div class="selector rv" style="--d:4" role="tablist" aria-label="Familias de aroma" data-selector></div>
+      <div class="hero-pie rv" style="--d:4">
+        <span class="hero-pista"><span class="raya"></span>Elige tu aroma</span>
+        <div class="frascos" role="tablist" aria-label="Elegir perfume destacado" data-selector></div>
+        <span class="hero-cuenta" data-hero-cuenta>01 / 06</span>
+      </div>
     </section>
 
     <!-- Beneficios -->
@@ -106,6 +131,35 @@
       <li class="rv" style="--d:2"><svg class="i"><use href="#i-shield"/></svg><strong>Productos originales</strong><span>100% garantizados</span></li>
       <li class="rv" style="--d:3"><svg class="i"><use href="#i-gem"/></svg><strong>Selección exclusiva</strong><span>Marcas árabes y de diseñador</span></li>
     </ul>
+
+    <!-- Categorías -->
+    <section class="bloque categorias" aria-label="Comprar por categoría">
+      <button class="cat-card hombre rv" type="button" data-cat="el">
+        <span class="cat-txt"><strong>Perfumes<br>para Hombre</strong><svg class="i"><use href="#i-arrow-right"/></svg></span>
+        <img src="assets/products/club-de-nuit-intense-man.jpg" alt="" loading="lazy">
+      </button>
+      <button class="cat-card mujer rv" style="--d:1" type="button" data-cat="ella">
+        <span class="cat-txt"><strong>Perfumes<br>para Mujer</strong><svg class="i"><use href="#i-arrow-right"/></svg></span>
+        <img src="assets/products/club-de-nuit-woman.jpg" alt="" loading="lazy">
+      </button>
+    </section>
+
+    <!-- Novedades -->
+    <section class="bloque novedades" id="novedades" aria-labelledby="nov-t">
+      <div class="bloque-cab rv">
+        <h2 id="nov-t">Novedades<span class="raya"></span></h2>
+        <a class="ver-todo" href="#catalogo" data-ir>Ver todo<svg class="i"><use href="#i-arrow-right"/></svg></a>
+      </div>
+      <ul class="nov-grid" data-novedades></ul>
+    </section>
+
+    <!-- Marcas destacadas -->
+    <section class="bloque marcas" id="marcas" aria-labelledby="marcas-t">
+      <div class="bloque-cab rv">
+        <h2 id="marcas-t">Marcas destacadas<span class="raya"></span></h2>
+      </div>
+      <ul class="marcas-fila rv" data-marcas></ul>
+    </section>
 
     <!-- Pantalla 2: catálogo -->
     <section class="pantalla clara catalogo" id="catalogo" aria-labelledby="cat-t">
@@ -167,14 +221,6 @@
       </div>
     </section>
 
-    <!-- Pantalla 3: marcas -->
-    <section class="pantalla clara marcas" id="marcas" aria-labelledby="marcas-t">
-      <div class="cabeza">
-        <h2 id="marcas-t" class="titulo rv">Marcas</h2>
-        <p class="linea rv" style="--d:1">Toca una para ver solo sus perfumes.</p>
-      </div>
-      <ul class="marcas-lista" data-marcas></ul>
-    </section>
 
     <!-- Pantalla 4: cómo comprar -->
     <section class="pantalla oscura como" id="como-comprar" aria-labelledby="como-t">
@@ -240,7 +286,7 @@
   <div class="toast" data-toast role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="js/products.js?v=11"></script>
-  <script src="js/app.js?v=11"></script>
+  <script src="js/products.js?v=12"></script>
+  <script src="js/app.js?v=12"></script>
 </body>
 </html>

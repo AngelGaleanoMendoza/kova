@@ -10,6 +10,8 @@ window.KOVA_CONFIG = {
   tasaCordoba: 37,
   // Desde cuántas unidades aplica precio especial de mayorista (se cotiza por WhatsApp).
   mayoristaDesde: 3,
+  // Perfumes que aparecen en "Novedades" del inicio (por id, en este orden).
+  novedades: ["valentino-born-in-roma", "ariana-grande-cloud", "212-vip-women", "club-de-nuit-intense-man"],
 };
 
 window.FAMILIAS = {

@@ -66,23 +66,34 @@
   try { bolsa = JSON.parse(localStorage.getItem("kova-bolsa") || "{}"); } catch { bolsa = {}; }
   const guardar = () => { try { localStorage.setItem("kova-bolsa", JSON.stringify(bolsa)); } catch {} };
 
-  /* ---------- Hero: selector de aromas ---------- */
+  /* ---------- Inicio: carrusel de destacados (uno por familia) ---------- */
   const hero = $(".hero"), selector = $("[data-selector]");
   const claves = Object.keys(F);
   const fondoA = $("[data-fondo-a]"), fondoB = $("[data-fondo-b]");
   let heroFam = claves[0], heroProd = null, rotacion = null;
-  const DUR = 6000;
+  const DUR = 6500;
 
   const destacadoDe = k => P.find(p => p.familia === k && !p.agotado) || P.find(p => p.familia === k);
 
   selector.innerHTML = claves.map(k => {
-    const n = P.filter(p => p.familia === k).length;
-    return `<button class="sel-btn" type="button" role="tab" aria-selected="false" data-sel="${k}">
-      <span class="sel-ic">${ic(k)}</span>
-      <span class="sel-txt"><strong>${F[k].nombre}</strong><small>${n} ${n === 1 ? "perfume" : "perfumes"}</small></span>
-    </button>`;
+    const d = destacadoDe(k);
+    return `<button class="frasco-btn" type="button" role="tab" aria-selected="false" data-sel="${k}"
+      aria-label="${d ? `${d.nombre}, ${F[k].nombre.toLowerCase()}` : F[k].nombre}">
+      ${d ? `<img src="${img(d)}" alt="" loading="lazy">` : ""}<span class="barra"></span></button>`;
   }).join("");
   selector.style.setProperty("--dur", DUR + "ms");
+  const pad = n => String(n).padStart(2, "0");
+  $("[data-hero-lista]").innerHTML = claves.map((k, i) => {
+    const d = destacadoDe(k);
+    return `<li><button type="button" data-sel-lista="${k}"><span class="n">${pad(i + 1)}</span>
+      <span class="t">${d ? d.nombre : F[k].nombre}</span><span class="f">${F[k].nombre}</span></button></li>`;
+  }).join("");
+  $("[data-hero-lista]").addEventListener("click", e => {
+    const b = e.target.closest("[data-sel-lista]"); if (!b) return;
+    tocado = true; detenerRotacion();
+    if (b.dataset.selLista !== heroFam) pintarHero(b.dataset.selLista);
+  });
+  $("[data-hero-add]").addEventListener("click", e => { if (heroProd && !heroProd.agotado) agregar(heroProd.id, e.currentTarget); });
 
   // Precarga de fondos y frascos para que el cambio sea instantáneo
   claves.forEach(k => { new Image().src = F[k].img; const d = destacadoDe(k); if (d) new Image().src = img(d); });
@@ -90,11 +101,14 @@
   function pintarHero(k, primera) {
     heroFam = k;
     const f = F[k], d = destacadoDe(k), n = P.filter(p => p.familia === k).length;
-    $$(".sel-btn", selector).forEach(b => {
+    $$(".frasco-btn", selector).forEach(b => {
       const on = b.dataset.sel === k;
       b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1;
-      if (on && selector.classList.contains("auto")) { b.style.animation = "none"; void b.offsetWidth; b.style.animation = ""; }
+      const barra = $(".barra", b);
+      if (on && barra) { barra.style.animation = "none"; void barra.offsetWidth; barra.style.animation = ""; }
     });
+    $$("[data-sel-lista]").forEach(b => b.setAttribute("aria-current", b.dataset.selLista === k ? "true" : "false"));
+    $("[data-hero-cuenta]").textContent = `${pad(claves.indexOf(k) + 1)} / ${pad(claves.length)}`;
     // Fondo difuminado: cruza entre dos capas
     const visible = fondoA.classList.contains("on") ? fondoA : fondoB;
     const oculta = visible === fondoA ? fondoB : fondoA;
@@ -102,17 +116,25 @@
     else { oculta.src = f.img; oculta.classList.add("on"); visible.classList.toggle("on", false); }
 
     const aplicar = () => {
-      $("[data-hero-titulo]").textContent = f.nombre;
-      $("[data-hero-desc]").textContent = `${f.describe}. ${n} ${n === 1 ? "perfume" : "perfumes"} con este aroma, originales y listos para enviar.`;
-      $("[data-hero-ver-txt]").textContent = `Ver ${n === 1 ? "el perfume" : `los ${n} perfumes`}`;
       heroProd = d;
+      $("[data-hero-eyebrow]").textContent = `Fragancia ${pad(claves.indexOf(k) + 1)} · ${f.nombre}`;
+      $("[data-hero-ver-txt]").textContent = n === 1 ? `Ver ${f.nombre.toLowerCase()}` : `Ver los ${n} ${f.nombre.toLowerCase()}`;
+      $("[data-hero-fantasma]").textContent = f.nombre;
       if (d) {
+        const para = d.para === "el" ? "Para él" : "Para ella";
+        $("[data-hero-titulo]").textContent = d.nombre;
+        $("[data-hero-pill]").textContent = `${d.marca}, ${para.toLowerCase()}`;
+        $("[data-hero-desc]").textContent = d.texto;
+        $("[data-hero-nota]").textContent = `${d.nota} · ${f.describe}`;
+        $("[data-hero-marca]").textContent = d.marca;
+        $("[data-hero-nota2]").textContent = d.nota;
+        $("[data-hero-para]").textContent = para;
+        $("[data-hero-precio]").textContent = money(d.precio);
+        const add = $("[data-hero-add]");
+        add.disabled = !!d.agotado; add.textContent = d.agotado ? "Agotado" : "Agregar a la bolsa";
         $("[data-hero-img]").src = img(d);
         $("[data-hero-img]").alt = `Frasco de ${d.marca} ${d.nombre}`;
-        $("[data-hero-nombre]").textContent = d.nombre;
-        $("[data-hero-precio]").textContent = money(d.precio);
         $("[data-hero-foto]").setAttribute("aria-label", `Ver ${d.marca} ${d.nombre}`);
-        $("[data-hero-destacado]").textContent = `Ver ${d.nombre}`;
       }
       hero.classList.toggle("cambiando", false);
     };
@@ -162,6 +184,32 @@
   $("[data-hero-destacado]").addEventListener("click", verDestacado);
   $("[data-hero-foto]").addEventListener("click", verDestacado);
 
+  /* ---------- Categorías Hombre / Mujer ---------- */
+  $$("[data-cat]").forEach(b => b.addEventListener("click", () => {
+    Object.assign(estado, { para: b.dataset.cat, familia: "", marca: "" });
+    $("[data-filtro-marca]").value = "";
+    render(); irA("#catalogo");
+  }));
+
+  /* ---------- Novedades ---------- */
+  const novedades = (CFG.novedades || []).map(porId).filter(Boolean);
+  if (!novedades.length) novedades.push(...P.filter(p => !p.agotado).slice(-4));
+  function pintarNovedades() {
+    $("[data-novedades]").innerHTML = novedades.slice(0, 4).map((p, i) => `
+      <li class="nov-card rv" style="--d:${i}">
+        <button class="nov-foto" type="button" data-ver="${p.id}" aria-label="Ver ${p.marca} ${p.nombre}">
+          <img src="${img(p)}" alt="Frasco de ${p.marca} ${p.nombre}" loading="lazy">
+        </button>
+        ${p.agotado ? "" : `<button class="nov-add" type="button" data-add="${p.id}" aria-label="Agregar ${p.nombre} a la bolsa">${ic("plus")}</button>`}
+        <div class="nov-info">
+          <strong>${p.nombre}</strong>
+          <span>${p.marca} · ${p.para === "el" ? "para él" : "para ella"}</span>
+          <p class="precio">${money(p.precio)}</p>
+        </div>
+      </li>`).join("");
+    observar($("[data-novedades]"));
+  }
+
   /* ---------- Filtros ---------- */
   const marcas = [...new Set(P.map(p => p.marca))];
   $("[data-filtro-marca]").insertAdjacentHTML("beforeend", marcas.map(m => `<option>${m}</option>`).join(""));
@@ -177,8 +225,7 @@
   /* ---------- Marcas ---------- */
   $("[data-marcas]").innerHTML = marcas.map((m, i) => {
     const n = P.filter(p => p.marca === m).length;
-    return `<li class="rv" style="--d:${i % 3}"><button type="button" data-marca="${m}">${m}
-      <small>${n} ${n === 1 ? "perfume" : "perfumes"}${ic("arrow-right")}</small></button></li>`;
+    return `<li><button class="m${i % 6}" type="button" data-marca="${m}" aria-label="${m}, ${n} ${n === 1 ? "perfume" : "perfumes"}">${m}</button></li>`;
   }).join("");
   $("[data-marcas]").addEventListener("click", e => {
     const b = e.target.closest("[data-marca]"); if (!b) return;
@@ -451,7 +498,7 @@
     if (b.dataset.moneda === moneda) return;
     moneda = b.dataset.moneda;
     try { localStorage.setItem("kova-moneda", moneda); } catch {}
-    pintarMoneda(); render(); pintarBolsa(); pintarHero(heroFam, true);
+    pintarMoneda(); render(); pintarBolsa(); pintarNovedades(); pintarHero(heroFam, true);
     if (!pf.hidden && pfActual) pintarPerfume(pfActual);
   }));
   $$("[data-wa-mayorista]").forEach(a => {
@@ -459,6 +506,6 @@
     a.target = "_blank"; a.rel = "noopener";
   });
   pintarMoneda();
-  render(); pintarBolsa(); pintarHero(heroFam, true); observar(); alScroll();
+  render(); pintarBolsa(); pintarNovedades(); pintarHero(heroFam, true); observar(); alScroll();
   if (location.hash.startsWith("#perfume/")) leerHash();
 })();
